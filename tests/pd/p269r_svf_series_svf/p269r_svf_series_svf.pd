@@ -1,0 +1,9 @@
+#N canvas 0 50 450 300 12;
+#X obj 30 30 noise~;
+#X obj 30 70 svf~ 3000 0.4;
+#X obj 30 110 svf~ 500 0.5;
+#X obj 30 150 dac~;
+#X connect 0 0 1 0;
+#X connect 1 0 2 0;
+#X connect 0 0 3 0;
+#X connect 2 0 3 1;

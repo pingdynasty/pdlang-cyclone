@@ -1,0 +1,17 @@
+#N canvas 0 50 450 300 12;
+#X obj 30 30 phasor~ 100;
+#X obj 30 70 *~ 14;
+#X obj 30 110 -~ 7;
+#N canvas 0 50 300 120 sub 0;
+#X obj 10 10 inlet~;
+#X obj 10 50 phasewrap~;
+#X obj 10 90 outlet~;
+#X connect 0 0 1 0;
+#X connect 1 0 2 0;
+#X restore 30 150 pd sub;
+#X obj 30 190 dac~;
+#X connect 0 0 4 0;
+#X connect 0 0 1 0;
+#X connect 1 0 2 0;
+#X connect 2 0 3 0;
+#X connect 3 0 4 1;
