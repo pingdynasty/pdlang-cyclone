@@ -1,0 +1,9 @@
+# The arm shim pools this library's classes are known to outgrow, read by pdlang's harness/ext_pool_check.sh --known (pdlang's
+# ci/run.sh cyclone-ext): `<pool label>|<measured>|<why>`. A pool at or below its line's measured use is reported, not failed;
+# any growth past it, or another pool outgrown, fails cyclone-ext naming the pool.
+#
+# The object pool is sized for 32 instances of the largest class (pdlang's ext_boxes cap): 6144 B on arm holds 32 boxes of up
+# to 192 B. click~ (1104 B) and midiflush (2104 B, 2112 rounded) are larger, so an arm patch holds at most 2 midiflush or 5
+# click~ boxes; the shim refuses the instance past the pool ("call abandoned") rather than overrun it. Raising the arm pool to
+# 32 x 2112 B does not fit the shim's state limit (pdlang's extlib: S below 100000 B).
+object pool|67584|32 x midiflush (2104 B); click~ (1104 B) also outgrows the 192 B a 32-box patch leaves each box
