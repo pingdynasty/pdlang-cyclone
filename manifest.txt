@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The library manifest: everything about this library that the Makefile and pdlang's tools read (pdlang's
+# harness/ext_descgen.py `read_manifest` defines the format). Header lines are `<key> <value>`; a class row has eight
+# `|`-separated columns. Paths are relative to this file's directory.
+#
+#   library       the library word of each descriptor's `library` line
+#   commit        the upstream commit the files of src/ were copied from (PROVENANCE)
+#   include       an include directory of the sources (repeatable)
+#   cross-cflags  C flags of the wasm32 and arm builds only: cyclone's shared.h names the byte order of a double's two
+#                 words only for Linux, the BSDs and Windows; wasm32-wasi and the bare-metal Cortex-M4 are little-endian
+#   lib           the static library `make lib` writes, lib<lib>.a
+#
+# A class row: the class name; its setup function; its source; the source's path upstream; its licence (the word the
+# descriptor records); the kind (`signal` a unit of pdlang's signal seam, `control` a call target of its run-time queue,
+# `mixed` both, `described` a descriptor pdlang does not lower yet; docs/DESIGN-externals.md 2.10 in pdlang); the audited
+# message-time heap cap in bytes (`heap_msg`); the creation-argument vectors the generator probes, `;`-separated, `-` for
+# no argument. Each vector fits the class's own constructor (pdlang's docs/EXTERNALS.md has the reasons per class).
+
+library       cyclone
+commit        9bc7fd1
+include       src/shared
+cross-cflags  -DSHARED_HIOFFSET=1 -DSHARED_LOWOFFSET=0
+lib           pdlang_cyclone
+
+avg~        | avg_tilde_setup        | src/avg.c                | cyclone_objects/binaries/audio/avg.c          | BSD-3            | mixed     | 0  | -
+peakamp~    | peakamp_tilde_setup    | src/peakamp.c            | cyclone_objects/binaries/audio/peakamp.c      | BSD-3            | mixed     | 0  | 10 ; 0 ; 100
+phasewrap~  | phasewrap_tilde_setup  | src/phasewrap.c          | cyclone_objects/binaries/audio/phasewrap.c    | BSD-3            | signal    | 0  | -
+atodb~      | atodb_tilde_setup      | src/atodb.c              | cyclone_objects/binaries/audio/atodb.c        | BSD-3            | signal    | 0  | -
+dbtoa~      | dbtoa_tilde_setup      | src/dbtoa.c              | cyclone_objects/binaries/audio/dbtoa.c        | BSD-3            | signal    | 0  | -
+delta~      | delta_tilde_setup      | src/delta.c              | cyclone_objects/binaries/audio/delta.c        | BSD-3            | signal    | 0  | -
+trunc~      | trunc_tilde_setup      | src/trunc.c              | cyclone_objects/binaries/audio/trunc.c        | BSD-3            | signal    | 0  | -
+click~      | click_tilde_setup      | src/click.c              | cyclone_objects/binaries/audio/click.c        | BSD-3            | described | 0  | - ; 1 0.5 0.25
+zerox~      | zerox_tilde_setup      | src/zerox.c              | cyclone_objects/binaries/audio/zerox.c        | BSD-3            | signal    | 0  | - ; 0.5
+slide~      | slide_tilde_setup      | src/slide.c              | cyclone_objects/binaries/audio/slide.c        | BSD-3            | described | 0  | - ; 10 20
+rampsmooth~ | rampsmooth_tilde_setup | src/rampsmooth.c         | cyclone_objects/binaries/audio/rampsmooth.c   | BSD-3            | described | 0  | - ; 10 20
+change~     | change_tilde_setup     | src/change.c             | cyclone_objects/binaries/audio/change.c       | BSD-3            | signal    | 0  | -
+mstosamps~  | mstosamps_tilde_setup  | src/mstosamps.c          | cyclone_objects/binaries/audio/mstosamps.c    | BSD-3            | signal    | 0  | -
+sampstoms~  | sampstoms_tilde_setup  | src/sampstoms.c          | cyclone_objects/binaries/audio/sampstoms.c    | BSD-3            | signal    | 0  | -
+count~      | count_tilde_setup      | src/count.c              | cyclone_objects/binaries/audio/count.c        | BSD-3            | described | 0  | - ; 2 5
+rdiv~       | rdiv_tilde_setup       | src/rdiv.c               | cyclone_objects/binaries/audio/rdiv.c         | BSD-3            | signal    | 0  | - ; 2
+maximum~    | maximum_tilde_setup    | src/maximum.c            | cyclone_objects/binaries/audio/maximum.c      | BSD-3            | signal    | 0  | - ; 2
+minimum~    | minimum_tilde_setup    | src/minimum.c            | cyclone_objects/binaries/audio/minimum.c      | BSD-3            | signal    | 0  | - ; 2
+Pow~        | Pow_tilde_setup        | src/pow.c                | cyclone_objects/binaries/audio/pow.c          | BSD-3            | signal    | 0  | - ; 2
+downsamp~   | downsamp_tilde_setup   | src/downsamp.c           | cyclone_objects/binaries/audio/downsamp.c     | BSD-3            | signal    | 0  | - ; 2
+rminus~     | rminus_tilde_setup     | src/rminus.c             | cyclone_objects/binaries/audio/rminus.c       | BSD-3            | signal    | 0  | - ; 2
+modulo~     | modulo_tilde_setup     | src/modulo.c             | cyclone_objects/binaries/audio/modulo.c       | BSD-3            | signal    | 0  | - ; 2
+degrade~    | degrade_tilde_setup    | src/degrade.c            | cyclone_objects/binaries/audio/degrade.c      | BSD-3            | signal    | 0  | - ; 0.5 8
+thresh~     | thresh_tilde_setup     | src/thresh.c             | cyclone_objects/binaries/audio/thresh.c       | BSD-3            | signal    | 0  | - ; -1 1
+Clip~       | Clip_tilde_setup       | src/clip.c               | cyclone_objects/binaries/audio/clip.c         | BSD-3            | signal    | 0  | - ; -1 1
+cross~      | cross_tilde_setup      | src/cross.c              | cyclone_objects/binaries/audio/cross.c        | BSD-3            | signal    | 0  | - ; 2
+deltaclip~  | deltaclip_tilde_setup  | src/deltaclip.c          | cyclone_objects/binaries/audio/deltaclip.c    | BSD-3            | signal    | 0  | - ; -1 1
+lores~      | lores_tilde_setup      | src/lores.c              | cyclone_objects/binaries/audio/lores.c        | BSD-3            | signal    | 0  | - ; 100 0.5
+onepole~    | onepole_tilde_setup    | src/onepole.c            | cyclone_objects/binaries/audio/onepole.c      | BSD-3            | signal    | 0  | - ; 100
+overdrive~  | overdrive_tilde_setup  | src/overdrive.c          | cyclone_objects/binaries/audio/overdrive.c    | BSD-3            | signal    | 0  | - ; 2
+phaseshift~ | phaseshift_tilde_setup | src/phaseshift.c         | cyclone_objects/binaries/audio/phaseshift.c   | BSD-3            | signal    | 0  | - ; 100 0.5
+pong~       | pong_tilde_setup       | src/pong.c               | cyclone_objects/binaries/audio/pong.c         | BSD-3            | described | 0  | - ; 1 -1 1
+reson~      | reson_tilde_setup      | src/reson.c              | cyclone_objects/binaries/audio/reson.c        | BSD-3            | signal    | 0  | - ; 1 100 0.5
+round~      | round_tilde_setup      | src/round.c              | cyclone_objects/binaries/audio/round.c        | BSD-3            | signal    | 0  | - ; 2
+scale~      | scale_tilde_setup      | src/scale.c              | cyclone_objects/binaries/audio/scale.c        | BSD-3            | signal    | 0  | - ; 0 127 0 1 1
+svf~        | svf_tilde_setup        | src/svf.c                | cyclone_objects/binaries/audio/svf.c          | BSD-3            | signal    | 0  | - ; 100 0.5
+trapezoid~  | trapezoid_tilde_setup  | src/trapezoid.c          | cyclone_objects/binaries/audio/trapezoid.c    | BSD-3            | signal    | 0  | - ; 0.2 0.8
+triangle~   | triangle_tilde_setup   | src/triangle.c           | cyclone_objects/binaries/audio/triangle.c     | BSD-3            | signal    | 0  | - ; 0.5
+atanh       | atanh_setup            | src/control/atanh.c      | cyclone_objects/binaries/control/atanh.c      | BSD-3            | control   | 0  | - ; 0.5
+asinh       | asinh_setup            | src/control/asinh.c      | cyclone_objects/binaries/control/asinh.c      | BSD-3            | control   | 0  | - ; 0.5
+rminus      | rminus_setup           | src/control/rminus.c     | cyclone_objects/binaries/control/rminus.c     | BSD-3            | control   | 0  | - ; 2
+rdiv        | rdiv_setup             | src/control/rdiv.c       | cyclone_objects/binaries/control/rdiv.c       | BSD-3            | control   | 0  | - ; 2
+acosh       | acosh_setup            | src/control/acosh.c      | cyclone_objects/binaries/control/acosh.c      | BSD-3            | control   | 0  | - ; 2
+acos        | acos_setup             | src/control/acos.c       | cyclone_objects/binaries/control/acos.c       | BSD-3            | control   | 0  | - ; 0.5
+asin        | asin_setup             | src/control/asin.c       | cyclone_objects/binaries/control/asin.c       | BSD-3            | control   | 0  | - ; 0.5
+cosh        | cosh_setup             | src/control/cosh.c       | cyclone_objects/binaries/control/cosh.c       | BSD-3            | control   | 0  | - ; 0.5
+sinh        | sinh_setup             | src/control/sinh.c       | cyclone_objects/binaries/control/sinh.c       | BSD-3            | control   | 0  | - ; 0.5
+poltocar    | poltocar_setup         | src/control/poltocar.c   | cyclone_objects/binaries/control/poltocar.c   | BSD-3            | control   | 0  | -
+cartopol    | cartopol_setup         | src/control/cartopol.c   | cyclone_objects/binaries/control/cartopol.c   | BSD-3            | control   | 0  | -
+mean        | mean_setup             | src/control/mean.c       | cyclone_objects/binaries/control/mean.c       | BSD-3            | control   | 0  | -
+linedrive   | linedrive_setup        | src/control/linedrive.c  | cyclone_objects/binaries/control/linedrive.c  | BSD-3            | control   | 0  | - ; 10 20 1.5 5
+maximum     | maximum_setup          | src/control/maximum.c    | cyclone_objects/binaries/control/maximum.c    | BSD-3            | control   | 0  | - ; 3
+minimum     | minimum_setup          | src/control/minimum.c    | cyclone_objects/binaries/control/minimum.c    | BSD-3            | control   | 0  | - ; 3
+split       | split_setup            | src/control/split.c      | cyclone_objects/binaries/control/split.c      | BSD-3            | control   | 0  | - ; 1 5
+xbendout    | xbendout_setup         | src/control/xbendout.c   | cyclone_objects/binaries/control/xbendout.c   | BSD-3            | described | 0  | - ; 2
+accum       | accum_setup            | src/control/accum.c      | cyclone_objects/binaries/control/accum.c      | BSD-3            | control   | 0  | - ; 5
+xbendout2   | xbendout2_setup        | src/control/xbendout2.c  | cyclone_objects/binaries/control/xbendout2.c  | BSD-3            | described | 0  | - ; 2
+xnoteout    | xnoteout_setup         | src/control/xnoteout.c   | cyclone_objects/binaries/control/xnoteout.c   | BSD-3            | described | 0  | - ; 2
+flush       | flush_setup            | src/control/flush.c      | cyclone_objects/binaries/control/flush.c      | BSD-3            | described | 0  | -
+peak        | peak_setup             | src/control/peak.c       | cyclone_objects/binaries/control/peak.c       | BSD-3            | control   | 0  | - ; 3
+trough      | trough_setup           | src/control/trough.c     | cyclone_objects/binaries/control/trough.c     | BSD-3            | control   | 0  | - ; 3
+midiflush   | midiflush_setup        | src/control/midiflush.c  | cyclone_objects/binaries/control/midiflush.c  | BSD-3            | described | 0  | -
+scale       | scale_setup            | src/control/scale.c      | cyclone_objects/binaries/control/scale.c      | BSD-3            | control   | 16 | - ; 0 10 0 100 ; 0 1 0 1 2 ; 5 5 0 1 ; 0 1 1 0 0.5
+listfunnel  | listfunnel_setup       | src/control/listfunnel.c | cyclone_objects/binaries/control/listfunnel.c | GPL-2.0-or-later | described | 0  | - ; 3
+midiformat  | midiformat_setup       | src/control/midiformat.c | cyclone_objects/binaries/control/midiformat.c | BSD-3            | described | 0  | - ; 3 ; 3 @hires 1

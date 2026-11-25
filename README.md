@@ -1,0 +1,110 @@
+# pdlang-cyclone
+
+The [cyclone](https://github.com/porres/pd-cyclone) externals of Pure Data packaged for
+[pdlang](../pdlang), the compiler of Pd patches to native, wasm32 and Cortex-M code: the classes' C
+sources (vendored verbatim from pd-cyclone at 9bc7fd1), the descriptor of each class that pdlang reads
+at compile time, a Makefile that regenerates the descriptors and builds the library for each target,
+and the tests pdlang runs them through.
+
+A patch that uses a class of this library is compiled with `--ext-path` pointing at `descriptors/`, and
+the object pdlang writes is linked with this library and pdlang's shim library.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `manifest.txt` | The library manifest: one row per class (setup function, source, upstream path, licence, kind, heap cap, the creation-argument vectors the generator probes) and the library-wide values (include directories, cross-target flags, the library's name). Everything specific to this library is here and in this README. |
+| `src/` | The vendored C: `src/<class>.c` (signal classes), `src/control/<class>.c` (control classes), `src/shared/` (cyclone's shared headers). Verbatim copies; never edit them. |
+| `descriptors/` | `<class>.desc` for each class: what pdlang knows of a class (its lets, methods, sizes, heap). Written by `make descriptors`, committed. |
+| `PROVENANCE`, `licenses/` | One line per vendored file (path, upstream path, commit, sha256, licence), and cyclone's licence. |
+| `tests/signal/` | Probe patches pdlang's `extsig` check runs: each compiled with the library's classes, against the same C run under the shim. |
+| `tests/pd/<row>/`, `tests/baselines/` | Probe rows pdlang's `externals-pd` check runs against vanilla Pd (libpd) running the real external, and the dB each row holds per pd mode. |
+| `Makefile`, `scripts/` | The targets below; `scripts/check-provenance.sh` is `make check-provenance`; `scripts/import-from-pdlang.sh` records how the copied files came out of pdlang. |
+| `LICENSE` | GPL-3.0-or-later, the licence of this repository's own files (the Makefile, the scripts, the manifest, the tests, this README). |
+
+## Licences
+
+The vendored files keep their own licences and notices: every file of `src/` is cyclone's, under the
+Standard Improved BSD licence (`licenses/CYCLONE-LICENSE.txt`), except `src/control/listfunnel.c`, which
+comes from maxlib (Olaf Matthes) and is GPL-2.0-or-later (the notice in the file). `PROVENANCE` gives each
+file's licence. The repository's own files are GPL-3.0-or-later (`LICENSE`).
+
+## Using the library
+
+Build the library and pdlang's shim for your target, compile the patch with this repository's descriptors,
+and link (here natively; `TARGET=wasm32` and `TARGET=arm` build the other two with the flags pdlang's
+`externals/build.sh` uses for them):
+
+```sh
+make lib TARGET=native PDLANG=/path/to/pdlang O=/tmp/cyc         # /tmp/cyc/lib/native/libpdlang_cyclone.a
+sh /path/to/pdlang/externals/build.sh native /tmp/shim --shim-only   # /tmp/shim/libpdlang_shim.a
+pdlang -c --ext-path=descriptors my_patch.pd -o my_patch.o
+cc -o host host.c my_patch.o /tmp/cyc/lib/native/libpdlang_cyclone.a /tmp/shim/libpdlang_shim.a -lm
+```
+
+The library goes before the shim library: its classes call the shim's functions. pdlang's
+`docs/USER-GUIDE.md` ("C externals") describes the host side, and `-emit-header` names the setup
+symbols the object needs. While pdlang still carries cyclone's descriptors itself, each class a patch
+uses prints one `ext-descriptor-override` warning: the loaded descriptor replaces the built-in one
+(`-Wno-ext-descriptor-override` silences it).
+
+## Make targets
+
+Run them inside pdlang's CI image (`ci/container.sh run ...` from a pdlang checkout, which mounts that
+checkout and its scratch), with `PDLANG` the pdlang checkout whose tools they use (the descriptor
+generator `harness/ext_descgen.py`, the shim and `m_pd.h`, `externals/build.sh`) and `O` a directory
+they may write. They write nothing else, so this repository may be mounted read-only:
+
+| Target | What it does |
+|---|---|
+| `make descriptors` | Regenerates the descriptor of every manifest class into `$(O)/descriptors` (`ext_descgen.py --manifest`, the bring-your-own path of pdlang's generator). |
+| `make check-descriptors` | The same, then `descriptors/` against it byte for byte. |
+| `make check-lets` | Creates each class in the image's libpd and compares its inlets and outlets with its descriptor's (`ext_descgen.py --check --manifest`). |
+| `make lib TARGET=native\|wasm32\|arm` | `$(O)/lib/$(TARGET)/lib<lib>.a`: every manifest class, no shim (`externals/build.sh --classes`); `$(O)/lib/$(TARGET)/classes.txt` has one `ok` or `fail` line per class. |
+| `make check-provenance` | Every file of `src/` and `licenses/` has its `PROVENANCE` line, sha256 and licence. Needs no `PDLANG`. |
+| `make check` | All of them, `lib` for the three targets. |
+
+For example, from a pdlang checkout with `SCRATCH_DIR` set (ci/container.sh mounts this repository
+read-only at a fixed path when `PDLANG_CYCLONE_SRC` names it):
+
+```sh
+PDLANG_CYCLONE_SRC=$(realpath ../pdlang-cyclone) ci/container.sh run sh -c \
+  'make -C "$PDLANG_CYCLONE_SRC" check PDLANG="$PWD" O="$SCRATCH_DIR/cyc"'
+```
+
+To change a descriptor, edit the manifest (or update a source with its `PROVENANCE` line), run
+`make descriptors`, read the difference, and copy `$(O)/descriptors/*.desc` over `descriptors/`.
+
+## How pdlang tests it
+
+pdlang pins the tree of this repository it is tested with in `ci/cyclone.pin` (`git rev-parse HEAD^{tree}`),
+and its leg `cyclone-ext` (not part of pdlang's `quick` or `full` gates, which never read this repository)
+runs, from a pdlang checkout:
+
+```sh
+PDLANG_CYCLONE_SRC="$(realpath ../pdlang-cyclone)" bash ci/gate.sh cyclone-ext
+```
+
+It fails when the mount is missing or its files make another tree than the pin; otherwise it runs
+`make check`, the `tests/signal` probes through extsig's check (each audible and at least 120 dB against the
+shim-hosted external) and the `tests/pd` rows through externals-pd's check (each audible, at least 90 dB
+against libpd running the real external, a line-exact print trace, and not below the dB its baseline
+holds), in pdlang's `libpd` and `pdlang` modes, every compile with `--ext-path=descriptors` and every
+external's C taken from `src/`. A change here therefore moves pdlang's pin in the same change.
+
+## Copying this repository for another library
+
+Nothing in the Makefile or `scripts/check-provenance.sh` names cyclone. For another externals library:
+
+1. Copy `Makefile`, `LICENSE`, `scripts/check-provenance.sh` and the layout.
+2. Vendor the sources verbatim under `src/`, the licences under `licenses/`, and write one `PROVENANCE` line
+   per file.
+3. Write `manifest.txt`: the `library`, `commit`, `include`, `cross-cflags` and `lib` lines, and a row per
+   class (pdlang's `docs/DESIGN-externals.md` says which classes the shim can host and what a descriptor
+   holds; `ext_descgen.py` refuses a class that calls what the shim does not define, naming the call).
+4. `make descriptors`, read each descriptor, commit them; then `make check`.
+5. Add test rows under `tests/signal` and `tests/pd` (pdlang's probe rules: its `AGENTS.md`), and a leg like
+   `cyclone-ext` with a pin in pdlang.
+
+Replace this README's text with the new library's; `scripts/import-from-pdlang.sh` belongs to this
+repository's history only.

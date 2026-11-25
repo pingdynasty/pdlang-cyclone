@@ -1,0 +1,11 @@
+#N canvas 0 50 450 300 12;
+#X obj 30 30 phasor~ 100.5;
+#X obj 30 70 *~ 2000000;
+#X obj 30 110 -~ 1000000;
+#X obj 30 150 phasewrap~;
+#X obj 30 190 dac~;
+#X connect 0 0 4 0;
+#X connect 0 0 1 0;
+#X connect 1 0 2 0;
+#X connect 2 0 3 0;
+#X connect 3 0 4 1;

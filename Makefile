@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The externals library's targets. Everything specific to the library is in manifest.txt; this file reads it and calls
+# pdlang's own tools, so it is copied unchanged into another library's repository.
+#
+# Run it inside pdlang's CI image (ci/container.sh), with PDLANG the pdlang checkout whose tools it uses (the descriptor
+# generator harness/ext_descgen.py, the shim and the library build externals/build.sh) and O a directory it may write;
+# it writes nothing else (the repository may be mounted read-only):
+#
+#   make descriptors PDLANG=<pdlang> O=<dir>              the descriptors of manifest.txt's classes into $(O)/descriptors
+#   make check-descriptors PDLANG=<pdlang> O=<dir>        those, byte for byte against descriptors/
+#   make check-lets PDLANG=<pdlang> O=<dir>               each class created in the image's libpd: its lets against its descriptor
+#   make lib TARGET=native|wasm32|arm PDLANG=<pdlang> O=<dir>
+#                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no shim)
+#   make check-provenance                                 every file of src/ and licenses/ has its PROVENANCE line and sha256
+#   make check PDLANG=<pdlang> O=<dir>                    all of them, `lib` for the three targets
+#
+# To change a descriptor: edit manifest.txt (or src/), run `make descriptors`, read the diff and copy
+# $(O)/descriptors/*.desc over descriptors/.
+
+PDLANG ?=
+O ?=
+TARGET ?= native
+PYTHON ?= python3
+MANIFEST := manifest.txt
+TARGETS := native wasm32 arm
+
+# the manifest's header values (manifest.txt has the format)
+manifest_key = $(shell awk '$$1 == "$(1)" && !/\|/ { sub(/^[^ ]+ +/, ""); print }' $(MANIFEST))
+LIB := $(call manifest_key,lib)
+INCLUDES := $(call manifest_key,include)
+CROSS_CFLAGS := $(call manifest_key,cross-cflags)
+
+.PHONY: descriptors check-descriptors check-lets lib lib-all check-provenance check need-pdlang need-o
+
+need-pdlang:
+	@test -n "$(PDLANG)" && test -f "$(PDLANG)/harness/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
+	  || { echo "make: set PDLANG to a pdlang checkout (harness/ext_descgen.py, externals/build.sh), not '$(PDLANG)'" >&2; exit 2; }
+
+need-o:
+	@test -n "$(O)" || { echo "make: set O to the directory the targets write (the repository is read-only)" >&2; exit 2; }
+
+descriptors: need-pdlang need-o
+	rm -rf "$(O)/descriptors"
+	mkdir -p "$(O)/descriptors"
+	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/harness/ext_descgen.py" --manifest "$(CURDIR)/$(MANIFEST)" \
+	  --out "$(O)/descriptors" > "$(O)/descriptors.log" 2>&1 || { cat "$(O)/descriptors.log"; exit 1; }
+	@echo "descriptors: $$(ls "$(O)/descriptors" | wc -l) written into $(O)/descriptors"
+
+check-descriptors: descriptors
+	@diff -r descriptors "$(O)/descriptors" \
+	  || { echo "check-descriptors: FAIL (descriptors/ differs from the generator's, above)" >&2; exit 1; }
+	@echo "check-descriptors: PASS ($$(ls descriptors | wc -l) descriptors byte for byte as the generator writes them)"
+
+check-lets: need-pdlang need-o
+	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/harness/ext_descgen.py" --check --manifest "$(CURDIR)/$(MANIFEST)" \
+	  --desc-dir "$(CURDIR)/descriptors" > "$(O)/check-lets.log" 2>&1 || { cat "$(O)/check-lets.log"; exit 1; }
+	@echo "check-lets: PASS ($$(grep -c ' ok$$' "$(O)/check-lets.log") classes created in libpd with their descriptors' lets)"
+
+# $(O)/lib/$(TARGET)/classes.in: the manifest's `<class>:<source>` items for externals/build.sh --classes
+lib: need-pdlang need-o
+	@case "$(TARGET)" in native|wasm32|arm) ;; *) echo "make: TARGET is native, wasm32 or arm, not '$(TARGET)'" >&2; exit 2 ;; esac
+	mkdir -p "$(O)/lib/$(TARGET)"
+	awk -F '|' '!/^ *#/ && /\|/ { gsub(/ /, "", $$1); gsub(/ /, "", $$3); print $$1 ":" $$3 }' $(MANIFEST) > "$(O)/lib/$(TARGET).classes.in"
+	sh "$(PDLANG)/externals/build.sh" $(TARGET) "$(O)/lib/$(TARGET)" --classes "$(O)/lib/$(TARGET).classes.in" \
+	  --src "$(CURDIR)" $(foreach i,$(INCLUDES),--inc "$(CURDIR)/$(i)") --cross-flags "$(CROSS_CFLAGS)" --lib $(LIB) \
+	  || { grep '^fail' "$(O)/lib/$(TARGET)/classes.txt"; exit 1; }
+
+lib-all:
+	@for t in $(TARGETS); do $(MAKE) --no-print-directory lib TARGET=$$t || exit 1; done
+
+check-provenance:
+	@sh scripts/check-provenance.sh
+
+check: check-provenance check-descriptors check-lets lib-all
+	@echo "check: PASS"
