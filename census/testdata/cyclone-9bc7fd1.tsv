@@ -1,0 +1,202 @@
+class	source file	outcome	first cause symbol	kind
+!-		unmapped		
+!-~		unmapped		
+!/		unmapped		
+!/~		unmapped		
+%~		unmapped		
++=~		unmapped		
+Append	control/append.c	proxy inlets	outlet_pointer	
+Borax	control/borax.c	admitted		control
+Bucket	control/bucket.c	admitted		control
+Clip	control/clip.c	admitted		control
+Clip~	audio/clip.c	admitted		mixed
+Decode	control/decode.c	admitted		control
+Histo	control/histo.c	admitted		control
+Line~	audio/line.c	admitted		mixed
+MouseState	control/mousestate.c	gui	sys_gui	
+Peak	control/peak.c	admitted		control
+Pow~	audio/pow.c	admitted		mixed
+Scope~	audio/scope.c	gui	canvas_deletelinesfor	
+Snapshot~	audio/snapshot.c	admitted		mixed
+Table	control/table.c	gui	glist_getfont	
+TogEdge	control/togedge.c	admitted		control
+Trough	control/trough.c	admitted		control
+Uzi	control/uzi.c	admitted		control
+_bondo_proxy	control/bondo.c	proxy inlets	class_addpointer	
+_buddy_proxy	control/buddy.c	proxy inlets	class_addpointer	
+_commentsink	control/comment.c	gui	canvas_deletelinesfor	
+_counter_proxy	control/counter.c	admitted		control
+_funnel_proxy	control/funnel.c	admitted		control
+_gate_proxy	control/gate.c	proxy inlets	class_addpointer	
+_handle	audio/scope.c	gui	canvas_deletelinesfor	
+_mtrack	control/mtr.c	gui	glist_getfont	
+_phasewrap1~		unmapped		
+_phasewrap2~		unmapped		
+_sprintf_proxy	control/sprintf.c	text / binbuf	atom_string	
+_substitute_proxy	control/substitute.c	admitted		control
+_switch_proxy	control/switch.c	proxy inlets	class_addpointer	
+_zlproxy	control/zl.c	stdio / os	rand	
+accum	control/accum.c	admitted		control
+acos	control/acos.c	admitted		control
+acosh	control/acosh.c	admitted		control
+active	control/active.c	gui	sys_gui	
+allpass~	audio/allpass.c	heap	free	
+anal	control/anal.c	admitted		control
+asin	control/asin.c	admitted		control
+asinh	control/asinh.c	admitted		control
+atanh	control/atanh.c	admitted		control
+atodb	control/atodb.c	admitted		control
+atodb~	audio/atodb.c	admitted		signal
+average~	audio/average.c	heap	free	
+avg~	audio/avg.c	admitted		mixed
+bangbang	control/bangbang.c	admitted		control
+bitsafe~	audio/bitsafe.c	patch topology	linetraverser_next	
+bitshift~	audio/bitshift.c	admitted		signal
+bondo	control/bondo.c	proxy inlets	class_addpointer	
+borax	control/borax.c	admitted		control
+bucket	control/bucket.c	admitted		control
+buddy	control/buddy.c	proxy inlets	class_addpointer	
+buffir~	audio/buffir.c	named state	garray_class	
+capture	control/capture.c	gui	glist_getfont	
+capture~	audio/capture.c	gui	glist_getcanvas	
+cartopol	control/cartopol.c	admitted		control
+change~	audio/change.c	admitted		signal
+click~	audio/click.c	admitted		signal
+coll	control/coll.c	gui	glist_getfont	
+comb~	audio/comb.c	heap	free	
+comment	control/comment.c	gui	canvas_deletelinesfor	
+cosh	control/cosh.c	admitted		control
+counter	control/counter.c	admitted		control
+count~	audio/count.c	admitted		signal
+cross~	audio/cross.c	admitted		mixed
+curve~	audio/curve.c	admitted		mixed
+cycle	control/cycle.c	admitted		control
+cycle~	audio/cycle.c	named state	garray_class	
+cyclone		unmapped		
+dbtoa	control/dbtoa.c	admitted		control
+dbtoa~	audio/dbtoa.c	admitted		signal
+decide	control/decide.c	stdio / os	time	
+decode	control/decode.c	admitted		control
+degrade~	audio/degrade.c	admitted		mixed
+delay~	audio/delay.c	patch topology	linetraverser_next	
+deltaclip~	audio/deltaclip.c	admitted		mixed
+delta~	audio/delta.c	admitted		signal
+downsamp~	audio/downsamp.c	admitted		mixed
+drunk	control/drunk.c	stdio / os	sys_getrealtime	
+edge~	audio/edge.c	admitted		mixed
+flush	control/flush.c	admitted		control
+forward	control/forward.c	named state	pd_typedmess	
+frameaccum~	audio/frameaccum.c	admitted		signal
+framedelta~	audio/framedelta.c	admitted		signal
+fromsymbol	control/fromsymbol.c	admitted		control
+funbuff	control/funbuff.c	gui	glist_getfont	
+funbuffcom	control/funbuff.c	gui	glist_getfont	
+funnel	control/funnel.c	admitted		control
+gate	control/gate.c	proxy inlets	class_addpointer	
+gate~	audio/gate.c	patch topology	linetraverser_next	
+histo	control/histo.c	admitted		control
+index~	audio/index.c	named state	garray_class	
+iter	control/iter.c	admitted		control
+join	control/join.c	heap	calloc	
+join-inlet	control/join.c	heap	calloc	
+kink~	audio/kink.c	patch topology	linetraverser_next	
+linedrive	control/linedrive.c	admitted		control
+listfunnel	control/listfunnel.c	admitted		control
+loadmess	control/loadmess.c	patch topology	sys_noloadbang	
+lookup~	audio/lookup.c	named state	garray_class	
+lores~	audio/lores.c	admitted		mixed
+match	control/match.c	admitted		control
+matrix~	audio/matrix.c	patch topology	linetraverser_next	
+maximum	control/maximum.c	admitted		control
+maximum~	audio/maximum.c	admitted		mixed
+mean	control/mean.c	admitted		control
+midiflush	control/midiflush.c	admitted		control
+midiformat	control/midiformat.c	admitted		control
+midiparse	control/midiparse.c	admitted		control
+minimum	control/minimum.c	admitted		control
+minimum~	audio/minimum.c	admitted		mixed
+minmax~	audio/minmax.c	patch topology	linetraverser_next	
+modulo~	audio/modulo.c	admitted		mixed
+mousefilter	control/mousefilter.c	gui	sys_gui	
+mousefilter_proxy	control/mousefilter.c	gui	sys_gui	
+mousestate	control/mousestate.c	gui	sys_gui	
+mstosamps~	audio/mstosamps.c	admitted		mixed
+mtr	control/mtr.c	gui	glist_getfont	
+next	control/next.c	admitted		control
+offer	control/offer.c	admitted		control
+onebang	control/onebang.c	admitted		control
+onebang_proxy	control/onebang.c	admitted		control
+onepole~	audio/onepole.c	admitted		mixed
+overdrive~	audio/overdrive.c	admitted		mixed
+pak	control/pak.c	admitted		control
+pak-inlet	control/pak.c	admitted		control
+past	control/past.c	admitted		control
+peak	control/peak.c	admitted		control
+peakamp~	audio/peakamp.c	admitted		mixed
+peek~	audio/peek.c	named state	garray_class	
+phaseshift~	audio/phaseshift.c	admitted		mixed
+phasewrap~	audio/phasewrap.c	admitted		signal
+pink~	audio/pink.c	stdio / os	time	
+play~	audio/play.c	patch topology	linetraverser_next	
+plusequals~	audio/plusequals.c	patch topology	linetraverser_next	
+poke~	audio/poke.c	named state	garray_class	
+poltocar	control/poltocar.c	admitted		control
+pong	control/pong.c	admitted		control
+pong~	audio/pong.c	admitted		mixed
+prepend	control/prepend.c	admitted		control
+prob	control/prob.c	gui	glist_getfont	
+pv	control/pv.c	gui	canvas_class	
+rampsmooth~	audio/rampsmooth.c	admitted		signal
+rand~	audio/rand.c	stdio / os	time	
+rdiv	control/rdiv.c	admitted		control
+rdiv~	audio/rdiv.c	admitted		mixed
+record~	audio/record.c	named state	garray_class	
+reson~	audio/reson.c	admitted		mixed
+rminus	control/rminus.c	admitted		control
+rminus~	audio/rminus.c	admitted		mixed
+round	control/round.c	admitted		control
+round~	audio/round.c	admitted		mixed
+sah~	audio/sah.c	patch topology	linetraverser_next	
+sampstoms~	audio/sampstoms.c	admitted		mixed
+scale	control/scale.c	admitted		control
+scale~	audio/scale.c	admitted		mixed
+scope~	audio/scope.c	gui	canvas_deletelinesfor	
+selector~	audio/selector.c	patch topology	linetraverser_next	
+seq	control/seq.c	gui	canvas_realizedollar	
+sinh	control/sinh.c	admitted		control
+slide~	audio/slide.c	admitted		signal
+speedlim	control/speedlim.c	proxy inlets	s_pointer	
+spell	control/spell.c	admitted		control
+spike~	audio/spike.c	admitted		mixed
+split	control/split.c	admitted		control
+spray	control/spray.c	admitted		control
+sprintf	control/sprintf.c	text / binbuf	atom_string	
+substitute	control/substitute.c	admitted		control
+sustain	control/sustain.c	heap	free	
+svf~	audio/svf.c	admitted		mixed
+switch	control/switch.c	proxy inlets	class_addpointer	
+tanh	control/tanh.c	admitted		control
+teeth~	audio/teeth.c	heap	free	
+thresh	control/thresh.c	admitted		control
+thresh~	audio/thresh.c	admitted		mixed
+togedge	control/togedge.c	admitted		control
+tosymbol	control/tosymbol.c	proxy inlets	class_addpointer	
+train~	audio/train.c	admitted		mixed
+trapezoid~	audio/trapezoid.c	admitted		mixed
+triangle~	audio/triangle.c	admitted		mixed
+trough	control/trough.c	admitted		control
+trunc~	audio/trunc.c	admitted		signal
+universal	control/universal.c	gui	canvas_class	
+unjoin	control/unjoin.c	admitted		control
+urn	control/urn.c	stdio / os	sys_getrealtime	
+uzi	control/uzi.c	admitted		control
+vectral~	audio/vectral.c	patch topology	linetraverser_next	
+wave~	audio/wave.c	named state	garray_class	
+xbendin	control/xbendin.c	admitted		control
+xbendin2	control/xbendin2.c	admitted		control
+xbendout	control/xbendout.c	admitted		control
+xbendout2	control/xbendout2.c	admitted		control
+xnotein	control/xnotein.c	admitted		control
+xnoteout	control/xnoteout.c	admitted		control
+zerox~	audio/zerox.c	admitted		signal
+zl	control/zl.c	stdio / os	rand	

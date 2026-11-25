@@ -18,7 +18,9 @@ the object pdlang writes is linked with this library and pdlang's shim library.
 | `descriptors/` | `<class>.desc` for each class: what pdlang knows of a class (its lets, methods, sizes, heap). Written by `make descriptors`, committed. |
 | `PROVENANCE`, `licenses/` | One line per vendored file (path, upstream path, commit, sha256, licence), and cyclone's licence. |
 | `tests/signal/` | Probe patches pdlang's `extsig` check runs: each compiled with the library's classes, against the same C run under the shim. |
-| `tests/pd/<row>/`, `tests/baselines/` | Probe rows pdlang's `externals-pd` check runs against vanilla Pd (libpd) running the real external, and the dB each row holds per pd mode. |
+| `tests/pd/<row>/`, `tests/baselines/` | Probe rows pdlang's `externals-pd` check runs against vanilla Pd (libpd) running the real external, and the dB each row holds per pd mode. pdlang's `harness/testdata/externals-pd/gen_probes.py` at pdlang 5d3e0f96 wrote the rows (`git show 5d3e0f96:harness/testdata/externals-pd/gen_probes.py`) and its `ci/run.sh` describes each prefix (the `externals-pd` comment); `p273a33_scale_classic` is written by hand (`scale`'s `classic` message, now an ordinary method call). |
+| `tests/lib/` | Patches pdlang's `cyclone-ext` leg links with this library and pdlang's shim alone and renders natively and on wasm32 (bit for bit equal), and links for the Cortex-M4 (the `avg~` one). |
+| `census/`, `docs/EXTERNALS.md` | The census of the library (`census/ext_census.py`: which classes pdlang's shim admits and why, its committed table under `census/testdata/`, its self-test `census/test_ext_census.py`) and the document it writes; `census/test_classes.py` runs each described class through pdlang's shim against values its own source defines. |
 | `Makefile`, `scripts/` | The targets below; `scripts/check-provenance.sh` is `make check-provenance`; `scripts/import-from-pdlang.sh` records how the copied files came out of pdlang. |
 | `LICENSE` | GPL-3.0-or-later, the licence of this repository's own files (the Makefile, the scripts, the manifest, the tests, this README). |
 
@@ -44,9 +46,8 @@ cc -o host host.c my_patch.o /tmp/cyc/lib/native/libpdlang_cyclone.a /tmp/shim/l
 
 The library goes before the shim library: its classes call the shim's functions. pdlang's
 `docs/USER-GUIDE.md` ("C externals") describes the host side, and `-emit-header` names the setup
-symbols the object needs. While pdlang still carries cyclone's descriptors itself, each class a patch
-uses prints one `ext-descriptor-override` warning: the loaded descriptor replaces the built-in one
-(`-Wno-ext-descriptor-override` silences it).
+symbols the object needs. pdlang embeds no cyclone class: without `--ext-path` a cyclone box is an
+unknown class.
 
 ## Make targets
 
@@ -62,6 +63,8 @@ they may write. They write nothing else, so this repository may be mounted read-
 | `make check-lets` | Creates each class in the image's libpd and compares its inlets and outlets with its descriptor's (`ext_descgen.py --check --manifest`). |
 | `make lib TARGET=native\|wasm32\|arm` | `$(O)/lib/$(TARGET)/lib<lib>.a`: every manifest class, no shim (`externals/build.sh --classes`); `$(O)/lib/$(TARGET)/classes.txt` has one `ok` or `fail` line per class. |
 | `make check-provenance` | Every file of `src/` and `licenses/` has its `PROVENANCE` line, sha256 and licence. Needs no `PDLANG`. |
+| `make check-census` | `docs/EXTERNALS.md` against the census table (`ext_census.py doc --check`) and the census's self-test. |
+| `make check-classes` | Each described class through pdlang's shim (`census/test_classes.py`). |
 | `make check` | All of them, `lib` for the three targets. |
 
 For example, from a pdlang checkout with `SCRATCH_DIR` set (ci/container.sh mounts this repository
@@ -90,7 +93,9 @@ It fails when the mount is missing or its files make another tree than the pin; 
 shim-hosted external) and the `tests/pd` rows through externals-pd's check (each audible, at least 90 dB
 against libpd running the real external, a line-exact print trace, and not below the dB its baseline
 holds), in pdlang's `libpd` and `pdlang` modes, every compile with `--ext-path=descriptors` and every
-external's C taken from `src/`. A change here therefore moves pdlang's pin in the same change.
+external's C taken from `src/`, then the `tests/lib` patches linked with this library and the shim alone (native
+and wasm32 bit for bit, the `avg~` patch linked for thumbv7em). A change here therefore moves pdlang's pin in
+the same change.
 
 ## Copying this repository for another library
 

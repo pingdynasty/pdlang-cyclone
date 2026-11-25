@@ -30,7 +30,7 @@ LIB := $(call manifest_key,lib)
 INCLUDES := $(call manifest_key,include)
 CROSS_CFLAGS := $(call manifest_key,cross-cflags)
 
-.PHONY: descriptors check-descriptors check-lets lib lib-all check-provenance check need-pdlang need-o
+.PHONY: descriptors check-descriptors check-lets check-census check-classes lib lib-all check-provenance check need-pdlang need-o
 
 need-pdlang:
 	@test -n "$(PDLANG)" && test -f "$(PDLANG)/harness/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
@@ -71,5 +71,17 @@ lib-all:
 check-provenance:
 	@sh scripts/check-provenance.sh
 
-check: check-provenance check-descriptors check-lets lib-all
+# the census of the library (census/ext_census.py: which classes pdlang's shim admits and why, docs/EXTERNALS.md) and the
+# classes run through pdlang's shim against values their own sources define (census/test_classes.py)
+check-census: need-pdlang need-o
+	PDLANG="$(PDLANG)" $(PYTHON) -I census/ext_census.py doc --check > "$(O)/census-doc.log" 2>&1 || { cat "$(O)/census-doc.log"; exit 1; }
+	PDLANG="$(PDLANG)" $(PYTHON) census/test_ext_census.py > "$(O)/census.log" 2>&1 || { grep -v '^PASS' "$(O)/census.log"; exit 1; }
+	@echo "check-census: PASS ($$(grep -c '^PASS' "$(O)/census.log") census cases; docs/EXTERNALS.md is the table's)"
+
+check-classes: need-pdlang need-o
+	PDLANG="$(PDLANG)" SCRATCH_DIR="$(O)/scratch" $(PYTHON) census/test_classes.py > "$(O)/classes.log" 2>&1 \
+	  || { grep -v '^PASS' "$(O)/classes.log"; exit 1; }
+	@echo "check-classes: PASS ($$(grep -c '^PASS' "$(O)/classes.log") cases of the classes through the shim)"
+
+check: check-provenance check-descriptors check-lets check-census check-classes lib-all
 	@echo "check: PASS"
