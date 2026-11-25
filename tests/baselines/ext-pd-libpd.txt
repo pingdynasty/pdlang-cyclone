@@ -586,3 +586,4 @@ p273a29_scale_into_t_f_f inf
 p273a30_scale_series_scale inf
 p273a31_scale_large_values inf
 p273a32_scale_exp_near_one inf
+p273a33_scale_classic inf
