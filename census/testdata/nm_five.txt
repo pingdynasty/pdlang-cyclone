@@ -1,0 +1,5 @@
+undefined in ext_avg.o (the API surface it needs): class_addbang class_addmethod class_new dsp_add gensym nullfn outlet_float outlet_new pd_new s_float 
+undefined in ext_peakamp.o (the API surface it needs): class_addbang class_addmethod class_new clock_delay clock_free clock_new dsp_add gensym inlet_new nullfn outlet_float outlet_new pd_new s_float sys_getsr 
+undefined in ext_lrshift.o (the API surface it needs): class_addmethod class_domainsignalin class_new dsp_add gensym outlet_new pd_new signal_setmultiout 
+undefined in ext_bob.o (the API surface it needs): class_addmethod class_domainsignalin class_new dsp_add gensym inlet_new outlet_new pd_compatibilitylevel pd_new post s_signal 
+undefined in ext_choice.o (the API surface it needs): atom_getfloatarg class_addlist class_addmethod class_new freebytes gensym getbytes log outlet_float outlet_new pd_new post resizebytes sqrt 

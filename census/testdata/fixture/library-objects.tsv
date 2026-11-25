@@ -1,0 +1,23 @@
+library	object	kind	also vanilla	pdlang (pdlang mode)	pdlang (libpd mode)	pdlang (hvcc mode)
+cyclone	fx_sig~	compiled		unknown: error: unknown object class 'fx_sig~'	unknown	unknown
+cyclone	fx_ctl	compiled		unknown: error: unknown object class 'fx_ctl'	unknown	unknown
+cyclone	fx_mixed~	compiled		unknown: error: unknown object class 'fx_mixed~'	unknown	unknown
+cyclone	fx_gui	compiled		unknown: error: unknown object class 'fx_gui'	unknown	unknown
+cyclone	fx_first	compiled		unknown: error: unknown object class 'fx_first'	unknown	unknown
+cyclone	fx_topo	compiled		unknown: error: unknown object class 'fx_topo'	unknown	unknown
+cyclone	fx_files	compiled		unknown: error: unknown object class 'fx_files'	unknown	unknown
+cyclone	fx_threads	compiled		unknown: error: unknown object class 'fx_threads'	unknown	unknown
+cyclone	fx_named	compiled		unknown: error: unknown object class 'fx_named'	unknown	unknown
+cyclone	fx_viashared	compiled		unknown: error: unknown object class 'fx_viashared'	unknown	unknown
+cyclone	fx_proxy	compiled		unknown: error: unknown object class 'fx_proxy'	unknown	unknown
+cyclone	fx_text	compiled		unknown: error: unknown object class 'fx_text'	unknown	unknown
+cyclone	fx_stdio	compiled		unknown: error: unknown object class 'fx_stdio'	unknown	unknown
+cyclone	fx_heap	compiled		unknown: error: unknown object class 'fx_heap'	unknown	unknown
+cyclone	fx_unlisted	compiled		unknown: error: unknown object class 'fx_unlisted'	unknown	unknown
+cyclone	fx_nocompile	compiled		unknown: error: unknown object class 'fx_nocompile'	unknown	unknown
+cyclone	fx_unmapped	compiled		unknown: error: unknown object class 'fx_unmapped'	unknown	unknown
+cyclone	fx_ghost~	compiled		unknown: error: unknown object class 'fx_ghost~'	unknown	unknown
+cyclone	fx_lowered	compiled		lowered	lowered	lowered
+cyclone	fx_vanilla	compiled	yes	unknown: error: unknown object class 'fx_vanilla'	unknown	unknown
+cyclone	fx_notbuilt	not compiled		unknown: error: unknown object class 'fx_notbuilt'	unknown	unknown
+else	fx_other	compiled		unknown: error: unknown object class 'fx_other'	unknown	unknown
