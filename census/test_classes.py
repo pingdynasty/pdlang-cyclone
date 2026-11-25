@@ -11,7 +11,6 @@ Pd's extra/ classes and synthetic ones. One PASS / FAIL line per case; exit 1 wh
 import math
 import os
 import struct
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +23,6 @@ sys.path.insert(1, os.path.join(os.environ["PDLANG"], "harness"))
 import ext_census  # noqa: E402
 import ext_descgen as g  # noqa: E402
 
-TD = os.path.join(os.environ["PDLANG"], "harness", "testdata", "externals-desc")
 fails = 0
 
 
@@ -69,10 +67,9 @@ def run(exe, script):
 
 
 def src(rel):
-    """A source path as pdlang's tree named it (`src/cyclone/x.c`, `src/pd/x.c`): this repository's src/, or pdlang's."""
-    if rel.startswith("src/cyclone/"):
-        return os.path.join(ROOT, "src", rel[len("src/cyclone/"):])
-    return os.path.join(g.EXT, rel)
+    """A source path as pdlang's tree named it (`src/cyclone/x.c`): the file in this repository's src/."""
+    assert rel.startswith("src/cyclone/"), rel
+    return os.path.join(ROOT, "src", rel[len("src/cyclone/"):])
 
 
 def floats(row):
@@ -95,71 +92,6 @@ def test_peakamp():
           bool(emits) and abs(float(emits[0][5]) - 1.13) < 1e-4 and clocks == ["clocks 1"], (emits, clocks))
     rows = run(exe, ["setup", "new peakamp~ 10", "in 0 0 ramp 0.5 0.01", "dsp 0", "tick 0 1", "msg 0 1 float 0", "tick 0 1"])
     check("peakamp~ ft1 inlet takes a float", any(r[0] == "msg" and r[1] == "ok" for r in rows), rows)
-
-
-def test_choice():
-    exe = driver("choice", "choice_setup", src("src/pd/choice.c"))
-    vec = lambda k: " ".join("1" if i == k else "0" for i in range(10))
-    rows = run(exe, ["setup", "new choice 0", "msg 0 0 add " + vec(0), "msg 0 0 add " + vec(1), "msg 0 0 list " + vec(1),
-                     "msg 0 0 list " + vec(0), "msg 0 0 print"])
-    emits = [float(r[5]) for r in rows if r[0] == "emit"]
-    prints = [r for r in rows if r[0] == "post" and " age " in r[-1]]
-    check("choice add and list select the stored template", emits == [1.0, 0.0], emits)
-    check("choice print posts one line per template", len(prints) == 2, prints)
-    # an arena that holds one template: the second add is refused, one post, no crash, state intact
-    rows = run(exe, ["reset 48000 64 64", "setup", "new choice 0", "msg 0 0 add " + vec(0), "msg 0 0 add " + vec(1),
-                     "msg 0 0 add " + vec(2), "msg 0 0 list " + vec(0)])
-    msgs = [r[1] for r in rows if r[0] == "msg"]
-    full = [r for r in rows if r[0] == "post" and "heap full" in r[-1]]
-    emits = [float(r[5]) for r in rows if r[0] == "emit"]
-    check("choice add beyond the heap is refused with one post and no crash", msgs == ["ok", "failed", "failed", "ok"] and len(full) == 1, (msgs, full))
-    check("choice keeps its state after a refused add", emits == [0.0], emits)
-    rows = run(exe, ["reset 48000 64 32", "setup", "new choice 0", "msg 0 0 add " + vec(0), "msg 0 0 list " + vec(0)])
-    full = [r for r in rows if r[0] == "post" and "heap full" in r[-1]]
-    emits = [float(r[5]) for r in rows if r[0] == "emit"]
-    check("choice add larger than the whole heap is refused, no crash", len(full) == 1 and emits == [-1.0], (full, emits))
-
-
-def lrshift_ref(inp, shift):
-    n = len(inp)
-    s = max(-n, min(n, shift))
-    out = [0.0] * n
-    if s >= 0:
-        out[: n - s] = inp[s:]
-    else:
-        out[-s:] = inp[: n + s]
-    return out
-
-
-def test_lrshift():
-    exe = driver("lrshift", "lrshift_tilde_setup", src("src/pd/lrshift~.c"))
-    inp = [float(i + 1) for i in range(64)]
-    for shift in (0, 1, 16, 63, 64, 100, -5, -64):
-        rows = run(exe, ["setup", "new lrshift~ %d" % shift, "in 0 0 ramp 1 1", "dsp 0", "tick 0 1"])
-        out = [floats(r) for r in rows if r[0] == "out"]
-        check("lrshift~ %d equals the reference shift" % shift, len(out) == 1 and out[0] == lrshift_ref(inp, shift),
-              (out[0][:6] if out else rows[:3]))
-
-
-def ser(a, b):
-    sig = sum(x * x for x in a)
-    err = sum((x - y) ** 2 for x, y in zip(a, b))
-    return float("inf") if err == 0 else 10 * math.log10(sig / err)
-
-
-def test_bob():
-    outs = {}
-    for tag, flags in (("O2", ["-O2"]), ("fast", ["-O2", "-ffast-math"])):
-        exe = driver("bob_" + tag, "bob_tilde_setup", src("src/pd/bob~.c"), flags)
-        script = ["setup", "new bob~", "in 0 0 gen 0.3 0.05 0 12345 0.05", "in 0 1 gen 500 0.001 1000 0 0", "in 0 2 const 2",
-                  "dsp 0", "tick 0 400 all"]
-        rows = run(exe, script)
-        outs[tag] = [v for r in rows if r[0] == "out" for v in floats(r)]
-    a, b = outs["O2"], outs["fast"]
-    rms = math.sqrt(sum(x * x for x in a) / max(1, len(a)))
-    check("bob~ 25600 samples through the shim are non-trivial", len(a) == 25600 and rms > 1e-3, (len(a), rms))
-    s = ser(a, b)
-    check("bob~ -O2 vs -O2 -ffast-math: SER %s dB" % ("inf" if s == float("inf") else "%.1f" % s), s >= 120, s)
 
 
 def f32(x):
@@ -406,175 +338,6 @@ def test_degrade():
         phase = math.fmod(phase, 1.0) + 0.5
     check("degrade~ quantises to 3 bits and holds each sample for two (ratio 0.5)", len(out) == 1 and close(out[0], want),
           out[:1] and (out[0][:6], want[:6]))
-
-
-def synin_source():
-    """A synthetic class whose constructor sends every kind of message to its own inlets: a signal inlet (the idiom of
-    cyclone's maximum~), a float inlet and a list inlet made with inlet_new, and to itself."""
-    return r'''
-#include "m_pd.h"
-static t_class *synin_class;
-typedef struct _synin { t_object x_obj; t_inlet *x_sig, *x_ctl, *x_lst; t_float x_main, x_ctlsum; int x_nlist; } t_synin;
-static void synin_float(t_synin *x, t_floatarg f) { x->x_main += f; }
-static void synin_ft1(t_synin *x, t_floatarg f) { x->x_ctlsum += f; }
-static void synin_lst1(t_synin *x, t_symbol *s, int argc, t_atom *argv) { (void)s; (void)argv; x->x_nlist += argc; }
-static void synin_bang(t_synin *x)
-{
-    outlet_float(x->x_obj.ob_outlet, x->x_main);
-    outlet_float(x->x_obj.ob_outlet, x->x_ctlsum);
-    outlet_float(x->x_obj.ob_outlet, (t_float)x->x_nlist);
-}
-static void *synin_new(void)
-{
-    t_synin *x = (t_synin *)pd_new(synin_class);
-    t_atom a[3];
-    SETFLOAT(a, 1);
-    SETFLOAT(a + 1, 2);
-    SETFLOAT(a + 2, 3);
-    outlet_new(&x->x_obj, &s_float);
-    x->x_sig = inlet_new(&x->x_obj, &x->x_obj.ob_pd, &s_signal, &s_signal);
-    pd_float((t_pd *)x->x_sig, 1);
-    pd_bang((t_pd *)x->x_sig);
-    pd_symbol((t_pd *)x->x_sig, gensym("a"));
-    pd_list((t_pd *)x->x_sig, &s_list, 3, a);
-    x->x_ctl = inlet_new(&x->x_obj, &x->x_obj.ob_pd, &s_float, gensym("ft1"));
-    pd_float((t_pd *)x->x_ctl, 2.5);
-    pd_float((t_pd *)x->x_ctl, 4);
-    x->x_lst = inlet_new(&x->x_obj, &x->x_obj.ob_pd, &s_list, gensym("lst1"));
-    pd_list((t_pd *)x->x_lst, &s_list, 3, a);
-    pd_float((t_pd *)x, 7);
-    return x;
-}
-void synin_setup(void)
-{
-    synin_class = class_new(gensym("synin"), (t_newmethod)synin_new, 0, sizeof(t_synin), 0, 0);
-    class_addbang(synin_class, synin_bang);
-    class_addfloat(synin_class, synin_float);
-    class_addmethod(synin_class, (t_method)synin_ft1, gensym("ft1"), A_FLOAT, 0);
-    class_addmethod(synin_class, (t_method)synin_lst1, gensym("lst1"), A_GIMME, 0);
-}
-'''
-
-
-def test_inlet_calls(shim=None):
-    """`pd_float`, `pd_bang`, `pd_symbol` and `pd_list` on an inlet are that inlet receiving the message: a signal inlet drops
-    it, a float or list inlet forwards it to its method, and an object gets its own method. `shim` is another pdshim.c, for the
-    check that the test fails on the one before the inlet case."""
-    w = work_dir()
-    path = os.path.join(w, "synin.c")
-    with open(path, "w") as f:
-        f.write(synin_source())
-    ext = os.path.join(w, "t_synin.o")
-    r = g.sh([g.cc(), "-w", "-I" + g.INCLUDE, "-c", path, "-o", ext])
-    assert r.returncode == 0, r.stdout
-    drv = os.path.join(w, "t_drv_synin.o")
-    r = g.sh([g.cc(), "-std=c99", "-O1", "-I" + g.INCLUDE, "-DPDSHIM_DESCRIBE", "-DDRV_SETUPS=X(synin_setup)", "-c", g.DRIVER, "-o", drv])
-    assert r.returncode == 0, r.stdout
-    obj = shim_obj()
-    if shim:
-        obj = os.path.join(w, "t_shim_other.o")
-        r = g.sh([g.cc(), "-std=c99", "-O1", "-DPDSHIM_DESCRIBE", "-I" + g.INCLUDE, "-c", shim, "-o", obj])
-        assert r.returncode == 0, r.stdout
-    exe = os.path.join(w, "t_exe_synin")
-    r = g.sh([g.cc(), drv, ext, obj, "-lm", "-o", exe])
-    assert r.returncode == 0, r.stdout
-    try:
-        rows = run(exe, ["setup", "new synin", "msg 0 0 bang"])
-    except g.Refused as e:
-        check("an inlet receives pd_float, pd_bang, pd_symbol and pd_list from its own object's constructor", False, e)
-        return
-    emits = [float(r[5]) for r in rows if r[0] == "emit"]
-    posts = [r for r in rows if r[0] == "post"]
-    check("an inlet receives pd_float, pd_bang, pd_symbol and pd_list from its own object's constructor, no crash and no post",
-          any(r[0] == "new" and r[1].startswith("inst=") for r in rows) and not posts, rows)
-    check("a float and a list sent to an inlet reach its method, an object's own float method runs, a signal inlet drops them",
-          emits == [7.0, 6.5, 3.0], emits)
-
-
-# A synthetic class with two signal inlets after its main one whose constructor runs `body` (the creation argument(s) arrive as `f`
-# for A_DEFFLOAT, as `argc` / `argv` for A_GIMME); its perform copies the main input.
-SCALAR_CLASS = r'''
-#include "m_pd.h"
-static t_class *%(n)s_class;
-typedef struct _%(n)s { t_object x_obj; t_inlet *x_a, *x_b; } t_%(n)s;
-static t_int *%(n)s_perform(t_int *w)
-{
-    int n = (int)w[1];
-    t_float *in = (t_float *)w[2], *out = (t_float *)w[3];
-    while (n--) *out++ = *in++;
-    return w + 4;
-}
-static void %(n)s_dsp(t_%(n)s *x, t_signal **sp) { dsp_add(%(n)s_perform, 3, sp[0]->s_n, sp[0]->s_vec, sp[3]->s_vec); }
-static void *%(n)s_new(%(params)s)
-{
-    t_%(n)s *x = (t_%(n)s *)pd_new(%(n)s_class);
-    x->x_a = inlet_new(&x->x_obj, &x->x_obj.ob_pd, &s_signal, &s_signal);
-    x->x_b = inlet_new(&x->x_obj, &x->x_obj.ob_pd, &s_signal, &s_signal);
-    outlet_new(&x->x_obj, &s_signal);
-    %(body)s
-    return x;
-}
-void %(n)s_setup(void)
-{
-    %(n)s_class = class_new(gensym("%(n)s"), (t_newmethod)%(n)s_new, 0, sizeof(t_%(n)s), 0, %(types)s);
-    class_addmethod(%(n)s_class, nullfn, gensym("signal"), 0);
-    class_addmethod(%(n)s_class, (t_method)%(n)s_dsp, gensym("dsp"), A_CANT, 0);
-}
-'''
-DEF = ("t_floatarg f", "A_DEFFLOAT, 0")
-GIMME = ("t_symbol *s, int argc, t_atom *argv", "A_GIMME, 0")
-A, B = "(t_pd *)x->x_a", "(t_pd *)x->x_b"
-
-
-def scalar_class(name, ctor, body):
-    """Describe a synthetic class through the generator's bring-your-own path; -> (exit code, its output)."""
-    path = os.path.join(work_dir(), name + ".c")
-    with open(path, "w") as f:
-        f.write(SCALAR_CLASS % dict(n=name, params=ctor[0], types=ctor[1], body=body))
-    r = gen_text(name, ["--class", name, "--setup", name + "_setup", "--src", path])
-    return r.returncode, r.stdout
-
-
-def scalars_line(out):
-    lines = [ln for ln in out.splitlines() if ln.startswith("inlet_scalars")]
-    return lines[0].split(None, 1)[1] if lines else None
-
-
-def test_inlet_scalars():
-    """The shim keeps the float `pd_float` gives a signal inlet, and the generator derives which creation argument each is."""
-    cases = [
-        ("an argument that goes to inlet 1", "synsc_a", DEF, "pd_float(%s, f);" % A, "1=arg0:0"),
-        ("an argument per inlet, in the other order, with defaults", "synsc_b", GIMME,
-         "pd_float(%s, argc > 1 ? atom_getfloat(argv + 1) : 7); pd_float(%s, argc > 0 ? atom_getfloat(argv) : 9);" % (A, B),
-         "1=arg1:7 2=arg0:9"),
-        ("an argument the class ignores for a constant", "synsc_c", DEF, "(void)f; pd_float(%s, 1.5);" % A, "1=const:1.5"),
-        ("an argument the class ignores and no value at all", "synsc_d", DEF, "(void)f;", None),
-        ("a lower bound the constructor applies", "synsc_f", DEF, "pd_float(%s, f < 0 ? 0 : f);" % A, "1=arg0:0:min0"),
-        ("the fourth and fifth arguments (`scale~` takes five)", "synsc_g", GIMME,
-         "pd_float(%s, argc > 3 ? atom_getfloat(argv + 3) : 2); pd_float(%s, argc > 4 ? atom_getfloat(argv + 4) : 3);" % (A, B),
-         "1=arg3:2 2=arg4:3"),
-    ]
-    for what, name, ctor, body, want in cases:
-        rc, out = scalar_class(name, ctor, body)
-        check("inlet_scalars of %s: %s" % (what, want), rc == 0 and scalars_line(out) == want, (rc, out))
-    rc, out = scalar_class("synsc_e", DEF, "pd_float(%s, f * 2);" % A)
-    check("a value that is neither an argument nor a constant is refused, naming the inlet",
-          rc == 1 and "externals: synsc_e: refused: signal inlet 1 gets a scalar that is neither a creation argument nor a constant" in out,
-          (rc, out))
-    # the shim's description holds the float a signal inlet received, per inlet; a class that sends none has no line
-    exe = cyc("maximum_sc", "maximum_tilde_setup", "maximum")
-    rows = run(exe, ["setup", "new maximum~ 5", "describe 0"])
-    check("the shim describes the scalar of a signal inlet the constructor gave a float", ["inlet_scalar 1 5"] == [
-        r[1] for r in rows if r[0] == "d" and r[1].startswith("inlet_scalar")], rows)
-    rows = run(cyc("atodb_sc", "atodb_tilde_setup", "atodb"), ["setup", "new atodb~", "describe 0"])
-    check("a class that gives no inlet a float has no inlet_scalar line", not [r for r in rows if "inlet_scalar" in " ".join(r)], rows)
-    # the driver feeds an unconnected inlet its scalar, and an `in` line replaces it
-    rows = run(exe, ["setup", "new maximum~ 5", "dsp 0", "tick 0 1"])
-    check("maximum~ 5 with its second inlet unconnected compares with 5", block(rows) == [5.0] * 64, block(rows)[:4])
-    rows = run(exe, ["setup", "new maximum~", "dsp 0", "tick 0 1"])
-    check("maximum~ with no argument compares with 0", block(rows) == [0.0] * 64, block(rows)[:4])
-    rows = run(exe, ["setup", "new maximum~ 5", "in 0 1 const 2", "dsp 0", "tick 0 1"])
-    check("an input fed to the second inlet replaces the scalar", block(rows) == [2.0] * 64, block(rows)[:4])
 
 
 # The fourth batch: the classes with a message of their own beside the signal inlets. Every class creates, runs and outputs finite
@@ -1123,212 +886,13 @@ def test_control_eighth():
               r.returncode == 0 and want in r.stdout, r.stdout)
 
 
-def read_provenance():
-    """(path, upstream path, commit, sha256, licence) of each PROVENANCE line."""
-    with open(os.path.join(g.EXT, "PROVENANCE")) as f:
-        return [[c.strip() for c in ln.split(" | ")] for ln in f.read().splitlines() if ln.strip() and not ln.startswith("#")]
-
-
-# A vendored source whose header names a licence other than its library's: path -> (the header's notice text, the SPDX id its
-# PROVENANCE line starts with). A GPL header in any other file fails `test_provenance`, so a new one needs a row here and a line.
-GPL_NOTICE = "GNU General Public License"
-LICENCE_EXCEPTIONS = {
-    "externals/src/cyclone/control/listfunnel.c": (GPL_NOTICE, "GPL-2.0-or-later"),  # from maxlib (Olaf Matthes)
-}
-
-
-def test_provenance():
-    lines = read_provenance()
-    bad = [p[0] for p in lines if len(p) != 5 or not os.path.exists(os.path.join(ROOT, p[0])) or g.sha256(os.path.join(ROOT, p[0])) != p[3]]
-    check("PROVENANCE: every line has five fields and the sha256 of the file it names", not bad and lines, bad)
-    listed = {p[0] for p in lines}
-    vendored = set()
-    for top in ("externals/src", "externals/include", "externals/licenses"):
-        for d, _, fs in os.walk(os.path.join(ROOT, top)):
-            vendored |= {os.path.relpath(os.path.join(d, f), ROOT) for f in fs}
-    check("PROVENANCE: every vendored file has a line", vendored <= listed, sorted(vendored - listed))
-    check("PROVENANCE: every line names a licence", all(len(p) == 5 and p[4] for p in lines), [p[0] for p in lines if len(p) < 5 or not p[4]])
-    cyc_lines = [p for p in lines if p[0].startswith("externals/src/cyclone/")]
-    check("PROVENANCE: the cyclone files are all at the one commit", cyc_lines and {p[2] for p in cyc_lines} == {g.CYC_COMMIT},
-          [p[0] for p in cyc_lines if p[2] != g.CYC_COMMIT])
-    bad = []
-    for p in lines:
-        if not p[0].startswith("externals/src/") or len(p) != 5:
-            continue
-        with open(os.path.join(ROOT, p[0]), errors="replace") as f:
-            text = f.read()
-        exc = LICENCE_EXCEPTIONS.get(p[0])
-        if exc:
-            ok = exc[0] in text and p[4].startswith(exc[1] + " ")
-        else:
-            ok = GPL_NOTICE not in text and (not p[0].startswith("externals/src/cyclone/") or "CYCLONE-LICENSE" in p[4])
-        if not ok:
-            bad.append(p[0])
-    check("PROVENANCE: each source's licence is its library's unless its header names another, which LICENCE_EXCEPTIONS and its "
-          "line record (%d exceptions)" % len(LICENCE_EXCEPTIONS), not bad, bad)
-    listed_src = {p[0] for p in lines}
-    check("PROVENANCE: every LICENCE_EXCEPTIONS file has a line", set(LICENCE_EXCEPTIONS) <= listed_src,
-          sorted(set(LICENCE_EXCEPTIONS) - listed_src))
-    bad = [n for n, m in g.MANIFEST.items() if "externals/" + m["src"] in LICENCE_EXCEPTIONS
-           and m["licence"] != LICENCE_EXCEPTIONS["externals/" + m["src"]][1]]
-    check("PROVENANCE: a MANIFEST class whose source is a licence exception carries that licence in its descriptor", not bad, bad)
-    srcs = {os.path.join("externals", m["src"]) for m in g.MANIFEST.values()}
-    check("PROVENANCE: every MANIFEST source is vendored and listed", srcs <= listed, sorted(srcs - listed))
-
-
-def test_descriptors():
-    have = sorted(f[:-5] for f in os.listdir(g.POOL_DIR) if f.endswith(".desc"))
-    check("descriptors: the committed set is the MANIFEST (%d classes)" % len(g.MANIFEST), have == sorted(g.MANIFEST), have)
-    ec = ext_census
-    cyclone = sorted(n for n, m in g.MANIFEST.items() if m["lib"] == "cyclone")
-    check("descriptors: the cyclone classes are the census's described classes", cyclone == sorted(ec.DESCRIBED), cyclone)
-    refused = [n for n, _ in ec.NOT_DESCRIBED]
-    check("descriptors: a class the census lists as not described has none", not set(refused) & set(have), set(refused) & set(have))
-    prov = {p[0]: p for p in read_provenance()}
-    bad = []
-    for name, m in g.MANIFEST.items():
-        p = prov.get("externals/" + m["src"])
-        library = ec.read_desc(name)["library"] if os.path.exists(os.path.join(g.POOL_DIR, name + ".desc")) else ""
-        if not p or p[1] != m["up"] or p[2] != m["commit"] or library.split()[:3] != [m["lib"], m["commit"], m["up"]] \
-                or "sha256 " + p[3] not in library or g.sha256(src(m["src"])) != p[3]:
-            bad.append(name)
-    check("descriptors: each class's source is the PROVENANCE line's file (upstream path, commit, sha256), as its descriptor says", not bad, bad)
-    fourth = [n for n in ec.FOURTH_BATCH]
-    fifth = list(ec.FIFTH_BATCH)
-    sixth_ = list(ec.SIXTH_BATCH)
-    seventh = list(ec.SEVENTH_BATCH)
-    eighth = list(ec.EIGHTH_BATCH)
-    check("descriptors: the fourth batch's 13 classes, the fifth's 12, the sixth's 12, the seventh's 1 and the eighth's 2 are in the "
-          "MANIFEST and described (68 = 28 + 13 + 12 + 12 + 1 + 2)",
-          all(n in g.MANIFEST and n in have for n in fourth + fifth + sixth_ + seventh + eighth) and len(fourth) == 13
-          and len(fifth) == 12 and len(sixth_) == 12 and seventh == ["scale"] and len(eighth) == 2 and len(have) == 68,
-          (len(fourth), len(fifth), len(sixth_), seventh, eighth, len(have)))
-    check("descriptors: the fifth to eighth batches' sources are vendored under control/ and the MANIFEST says so",
-          all(g.MANIFEST[n]["src"] == "src/cyclone/control/%s.c" % n and g.MANIFEST[n]["up"] == "cyclone_objects/binaries/control/%s.c" % n
-              for n in fifth + sixth_ + seventh + eighth), fifth + sixth_ + seventh + eighth)
-    check("descriptors: each sixth- to eighth-batch descriptor's `library` line carries the sha256 of the vendored file, which "
-          "PROVENANCE lists",
-          all("sha256 %s " % g.sha256(src(g.MANIFEST[n]["src"])) in ec.read_desc(n)["library"] + " "
-              and prov["externals/" + g.MANIFEST[n]["src"]][3] == g.sha256(src(g.MANIFEST[n]["src"]))
-              for n in sixth_ + seventh + eighth),
-          sixth_ + seventh + eighth)
-
-
 def gen_text(name, rows_args):
     return g.sh([sys.executable, "-I", os.path.join(os.environ["PDLANG"], "harness", "ext_descgen.py")] + rows_args)
 
 
-def test_generator():
-    out = os.path.join(work_dir(), "desc_out")
-    r = gen_text("all", ["--all", "--out", out])
-    same = r.returncode == 0
-    for name in g.MANIFEST:
-        a = open(os.path.join(out, name + ".desc")).read() if os.path.exists(os.path.join(out, name + ".desc")) else None
-        b = open(os.path.join(g.POOL_DIR, name + ".desc")).read()
-        check("--all regenerates %s.desc byte for byte" % name, same and a == b)
-    r = gen_text("check", ["--check"])
-    want = {"avg~": ("s", "c"), "peakamp~": ("sc", "c"), "lrshift~": ("s", "s"), "bob~": ("sss", "s"), "choice": ("c", "c"),
-            "phasewrap~": ("s", "s"), "atodb~": ("s", "s"), "dbtoa~": ("s", "s"), "delta~": ("s", "s"), "trunc~": ("s", "s"),
-            "click~": ("s", "s"), "zerox~": ("s", "ss"), "slide~": ("scc", "s"), "rampsmooth~": ("scc", "s"),
-            "change~": ("s", "s"), "mstosamps~": ("s", "sc"), "sampstoms~": ("s", "sc"), "count~": ("sc", "s"),
-            "rdiv~": ("ss", "s"), "maximum~": ("ss", "s"), "minimum~": ("ss", "s"), "Pow~": ("ss", "s"), "downsamp~": ("ss", "s"),
-            "rminus~": ("ss", "s"), "modulo~": ("ss", "s"), "degrade~": ("sss", "s"), "thresh~": ("sss", "s"), "Clip~": ("sss", "s")}
-    want.update({c: (i, o) for c, _, _, i, o in FOURTH})
-    want.update({c: ("c", "c") for c in ("atanh", "asinh", "acosh", "acos", "asin", "cosh", "sinh")})
-    want.update({"rdiv": ("cc", "c"), "rminus": ("cc", "c"), "poltocar": ("cc", "cc"), "cartopol": ("cc", "cc"), "mean": ("c", "cc")})
-    want.update({"linedrive": ("cc", "c"), "maximum": ("cc", "cc"), "minimum": ("cc", "cc"), "split": ("ccc", "cc"), "xbendout": ("cc", "c"),
-                 "xbendout2": ("ccc", "c"), "xnoteout": ("cccc", "c"), "peak": ("cc", "ccc"), "trough": ("cc", "ccc"),
-                 "accum": ("ccc", "c"), "flush": ("cc", "cc"), "midiflush": ("c", "c")})
-    want.update({"scale": ("cccccc", "c")})
-    want.update({"listfunnel": ("c", "c"), "midiformat": ("ccccccc", "c")})
-    ok =r.returncode == 0 and set(want) == set(g.MANIFEST) and all(
-        "check %s: inlets %s outlets %s ok" % (n, i, o) in r.stdout for n, (i, o) in want.items())
-    check("--check: every descriptor (%d) equals the lets real libpd creates" % len(want), ok, r.stdout)
-    r = gen_text("tamper", ["--check", "--desc-dir", os.path.join(TD, "tampered")])
-    check("--check fails on a tampered descriptor and names the class and the let",
-          r.returncode != 0 and "avg~: MISMATCH inlet 0" in r.stdout, r.stdout)
-
-
-def test_refusals():
-    byo = lambda cls, setup, f, *a: gen_text(cls, ["--class", cls, "--setup", setup, "--src", os.path.join(TD, f)] + list(a))
-    r = byo("synvar", "synvar_setup", "synvar.c", "--args", "1", "--args", "2", "--args", "4")
-    check("variadic class: outlets fitted as arg0 + 0", r.returncode == 0 and "variadic           outlets = arg0 + 0" in r.stdout, r.stdout)
-    r = byo("synsq", "synsq_setup", "synsq.c", "--args", "1", "--args", "2", "--args", "3")
-    check("variadic class with no fitting form: the measured table", r.returncode == 0 and "variadic           table [1]" in r.stdout, r.stdout)
-    r = byo("synmalloc", "synmalloc_setup", "synmalloc.c")
-    check("malloc class is refused with its symbol, not a link error", r.returncode == 1 and
-          r.stdout.strip() == "externals: synmalloc: refused: calls malloc", r.stdout)
-    # fmax and sincos are in glibc, wasi-libc and newlib's libm (the image's libm.a of thumbv7em hard float), as cross~ and phaseshift~ need
-    path = os.path.join(work_dir(), "synmath.c")
-    with open(path, "w") as f:
-        f.write('#define _GNU_SOURCE\n#include <math.h>\n#include "m_pd.h"\nstatic t_class *synmath_class;\n'
-                'typedef struct _synmath { t_object x_obj; double x_s, x_c; } t_synmath;\n'
-                'static void *synmath_new(void) { t_synmath *x = (t_synmath *)pd_new(synmath_class); double s, c;\n'
-                '  sincos(fmax(0.5, 0.25), &s, &c); x->x_s = s; x->x_c = c; return x; }\n'
-                'void synmath_setup(void) { synmath_class = class_new(gensym("synmath"), (t_newmethod)synmath_new, 0, sizeof(t_synmath), 0, 0); }\n')
-    r = gen_text("synmath", ["--class", "synmath", "--setup", "synmath_setup", "--src", path])
-    check("a class that calls fmax and sincos is described, not refused", r.returncode == 0 and "class              synmath" in r.stdout, r.stdout)
-
-
-def test_byo_loop():
-    """Pd's own loop~ wraps its class in `#ifdef PD`: the generator compiles with -DPD as Pd's build does, so the
-    bring-your-own path describes it, as the descriptor the --ext-path rows read (harness/testdata/extpath-cycle287)."""
-    src = os.path.join(g.EXT, "src", "pd", "loop~.c")
-    want = open(os.path.join(HERE, "testdata", "extpath-cycle287", "descriptors", "loop~.desc")).read()
-    r = gen_text("loop~", ["--class", "loop~", "--setup", "loop_tilde_setup", "--src", src])
-    check("--class loop~ (Pd's extra/loop~, its body under #ifdef PD) gives the committed test descriptor byte for byte",
-          r.returncode == 0 and r.stdout == want, r.stdout[-400:])
-
-
-MANIFEST_HEAD = "# a test library of two core classes\nlibrary  cyclone\ncommit   9bc7fd1\ninclude  %s\nlib      pdlang_test\n\n"
-
-
-def test_manifest():
-    """`--manifest` (an externals library kept outside the tree, as pdlang-cyclone's manifest.txt): a manifest of two core
-    classes, one with a heap cap and several vectors, gives their committed descriptors byte for byte and passes --check;
-    a malformed manifest is refused naming its line."""
-    d = os.path.join(work_dir(), "manifest")
-    os.makedirs(d, exist_ok=True)
-    cyc = os.path.join(g.EXT, "src", "cyclone")
-    text = (MANIFEST_HEAD % os.path.join(cyc, "shared")
-            + "avg~ | avg_tilde_setup | %s/avg.c | cyclone_objects/binaries/audio/avg.c | BSD-3 | mixed | 0 | -\n" % cyc
-            + "scale | scale_setup | %s/control/scale.c | cyclone_objects/binaries/control/scale.c | BSD-3 | control | 16 | "
-              "- ; 0 10 0 100 ; 0 1 0 1 2 ; 5 5 0 1 ; 0 1 1 0 0.5\n" % cyc)
-    path = os.path.join(d, "manifest.txt")
-    with open(path, "w") as f:
-        f.write(text)
-    head, rows = g.read_manifest(path)
-    check("read_manifest: the header and the rows in the file's order", list(rows) == ["avg~", "scale"]
-          and head["include"] == [os.path.join(cyc, "shared")] and head["lib"] == "pdlang_test"
-          and rows["scale"]["vectors"] == ["", "0 10 0 100", "0 1 0 1 2", "5 5 0 1", "0 1 1 0 0.5"] and rows["scale"]["heap_msg"] == 16,
-          (head, rows))
-    out = os.path.join(d, "out")
-    r = gen_text("manifest", ["--manifest", path, "--out", out])
-    for name in ("avg~", "scale"):
-        a = open(os.path.join(out, name + ".desc")).read() if os.path.exists(os.path.join(out, name + ".desc")) else None
-        check("--manifest writes %s.desc byte for byte as the committed one" % name,
-              r.returncode == 0 and a == open(os.path.join(g.POOL_DIR, name + ".desc")).read(), r.stdout[-400:])
-    r = gen_text("manifest-check", ["--check", "--manifest", path, "--desc-dir", out])
-    check("--check --manifest creates the manifest's classes in libpd with their lets", r.returncode == 0
-          and "check avg~: inlets s outlets c ok" in r.stdout and "check scale: inlets cccccc outlets c ok" in r.stdout, r.stdout)
-    r = gen_text("manifest-out", ["--manifest", path])
-    check("--manifest without --out is refused (the committed descriptors are --all's)", r.returncode == 2
-          and "--manifest needs --out" in r.stdout, r.stdout)
-    for what, row, want in (("a row of seven columns", "avg~ | avg_tilde_setup | a.c | u | BSD-3 | mixed | 0", "has 7 columns"),
-                            ("an unknown kind", "avg~ | avg_tilde_setup | a.c | u | BSD-3 | unit | 0 | -", "kind `unit`"),
-                            ("a row without vectors", "avg~ | avg_tilde_setup | a.c | u | BSD-3 | mixed | 0 | ", "the vectors")):
-        bad = os.path.join(d, "bad.txt")
-        with open(bad, "w") as f:
-            f.write(MANIFEST_HEAD % "inc" + row + "\n")
-        r = gen_text("manifest-bad", ["--manifest", bad, "--out", out])
-        check("--manifest refuses %s, naming its line" % what, r.returncode == 1 and "bad.txt:7:" in r.stdout and want in r.stdout,
-              r.stdout)
-
-
 def main():
     # pdlang's harness/test_ext_descgen.py runs the shim's and the generator's own cases (the extra/ classes, the synthetic
-    # inlet and scalar classes, provenance, regeneration, refusals, the manifest path); the functions of those cases left in
-    # this file are not run here
+    # inlet and scalar classes, provenance, regeneration, refusals, the manifest path); this file runs this library's classes
     for t in (test_avg, test_peakamp, test_atodb, test_dbtoa, test_delta, test_phasewrap,
               test_trunc, test_click, test_zerox, test_slide, test_rampsmooth, test_change, test_mstosamps, test_sampstoms,
               test_count, test_binary_third_batch, test_clip, test_thresh, test_downsamp, test_degrade,
@@ -1345,5 +909,5 @@ def main():
 
 if __name__ == "__main__":
     if not os.environ.get("SCRATCH_DIR"):
-        sys.exit("test_ext_descgen: set SCRATCH_DIR")
+        sys.exit("test_classes: set SCRATCH_DIR")
     sys.exit(main())
