@@ -1,4 +1,4 @@
-# The arm shim pools this library's classes are known to outgrow, read by pdlang's harness/ext_pool_check.sh --known (pdlang's
+# The arm shim pools this library's classes are known to outgrow, read by pdlang's externals/ext_pool_check.sh --known (pdlang's
 # ci/run.sh cyclone-ext): `<pool label>|<measured>|<why>`. A pool at or below its line's measured use is reported, not failed;
 # any growth past it, or another pool outgrown, fails cyclone-ext naming the pool.
 #
