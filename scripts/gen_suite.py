@@ -59,7 +59,7 @@ REFUSED = "_refused_"
 REFUSAL = "methods of C externals are not lowered yet"
 # A float message into the main signal inlet of a class with no float method (cyclone's atodb~, dbtoa~, delta~):
 # vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0, while pdlang takes the float as a
-# constant signal. TRACE_EXCEPT: rows whose audio is the same either way (atodb~ of 0 and of nothing), judged `exact`
+# constant signal (pdlang's known deviation `float-main-inlet`, its docs/DESIGN-compat.md). TRACE_EXCEPT: rows whose audio is the same either way (atodb~ of 0 and of nothing), judged `exact`
 # and `trace-except` that post, with a deviations line. HELD_OUT: rows whose audio differs too, left out of the
 # family (named in its row file) until pdlang gives Pd's behaviour.
 FLOAT_POST = "no method for 'float'"
@@ -172,7 +172,7 @@ def generate():
                 mk.append(f"\ttrace-except $@ $^ \"{FLOAT_POST}\"")
                 for mode in ("libpd", "pdlang"):
                     dev.append(f"{row}-{mode}\ttrace-except\t{FLOAT_REASON} (the same audio here)\t"
-                               f"scripts/gen_suite.py FLOAT_POST")
+                               f"pdlang docs/DESIGN-compat.md float-main-inlet")
             else:
                 mk.append("\ttrace $@ $^")
         links[os.path.join(PATCHES, row + ".pd")] = os.path.relpath(path, PATCHES)
