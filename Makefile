@@ -12,7 +12,10 @@
 #   make lib TARGET=native|wasm32|arm PDLANG=<pdlang> O=<dir>
 #                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no shim)
 #   make check-provenance                                 every file of src/ and licenses/ has its PROVENANCE line and sha256
+#   make check-suite                                      tests/suite/ is what scripts/gen_suite.py writes
 #   make check PDLANG=<pdlang> O=<dir>                    all of them, `lib` for the three targets
+#   make suite PDLANG=<pdlang> BIN=<compiler> O=<dir> [GOLDEN_CACHE=<dir>] [ROWS=<patterns>] [-j N]
+#                                                         tests/suite/'s rows through pdlang's compliance suite
 #
 # To change a descriptor: edit manifest.txt (or src/), run `make descriptors`, read the diff and copy
 # $(O)/descriptors/*.desc over descriptors/.
@@ -30,7 +33,7 @@ LIB := $(call manifest_key,lib)
 INCLUDES := $(call manifest_key,include)
 CROSS_CFLAGS := $(call manifest_key,cross-cflags)
 
-.PHONY: descriptors check-descriptors check-lets check-census check-classes lib lib-all check-provenance check need-pdlang need-o
+.PHONY: descriptors check-descriptors check-lets check-census check-classes lib lib-all check-provenance check-suite suite check need-pdlang need-o
 
 need-pdlang:
 	@test -n "$(PDLANG)" && test -f "$(PDLANG)/harness/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
@@ -83,5 +86,20 @@ check-classes: need-pdlang need-o
 	  || { grep -v '^PASS' "$(O)/classes.log"; exit 1; }
 	@echo "check-classes: PASS ($$(grep -c '^PASS' "$(O)/classes.log") cases of the classes through the shim)"
 
-check: check-provenance check-descriptors check-lets check-census check-classes lib-all
+# tests/suite/: the tests/pd rows as a family of pdlang's compliance suite, written by scripts/gen_suite.py (run it again
+# after a change to tests/pd/ or manifest.txt, and commit its output); check-suite holds the files to the script's
+check-suite:
+	@$(PYTHON) -I scripts/gen_suite.py --check
+
+# the rows of tests/suite/ run by pdlang's suite (pdlang's tests/README.md "Running another repository's rows"): BIN
+# the pdlang compiler, the suite's locations pointing into this repository; GOLDEN_CACHE and ROWS as pdlang's suite
+# takes them, -j passed on
+SUITE_LOCATIONS = CASES_DIR="$(CURDIR)/tests/suite/cases" PATCHES_DIR="$(CURDIR)/tests/suite/patches" \
+  DEVIATIONS="$(CURDIR)/tests/suite/deviations.tsv" ROOT_DIR="$(CURDIR)"
+suite: need-pdlang need-o
+	@test -n "$(BIN)" || { echo "make: set BIN to the pdlang compiler the rows build with" >&2; exit 2; }
+	$(MAKE) -C "$(PDLANG)/tests" validate check $(SUITE_LOCATIONS) PDLANG="$(BIN)" BUILD="$(O)/suite/build" \
+	  GOLDEN="$(O)/suite/golden" $(if $(GOLDEN_CACHE),GOLDEN_CACHE="$(GOLDEN_CACHE)") $(if $(ROWS),ROWS='$(ROWS)')
+
+check: check-provenance check-suite check-descriptors check-lets check-census check-classes lib-all
 	@echo "check: PASS"

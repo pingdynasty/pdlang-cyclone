@@ -19,9 +19,10 @@ the object pdlang writes is linked with this library and pdlang's shim library.
 | `PROVENANCE`, `licenses/` | One line per vendored file (path, upstream path, commit, sha256, licence), and cyclone's licence. |
 | `tests/signal/` | Probe patches pdlang's `extsig` check runs: each compiled with the library's classes, against the same C run under the shim. |
 | `tests/pd/<row>/`, `tests/baselines/` | Probe rows pdlang's `externals-pd` check runs against vanilla Pd (libpd) running the real external, and the dB each row holds per pd mode. pdlang's `harness/testdata/externals-pd/gen_probes.py` at pdlang 5d3e0f96 wrote the rows (`git show 5d3e0f96:harness/testdata/externals-pd/gen_probes.py`) and its `ci/run.sh` describes each prefix (the `externals-pd` comment); `p273a33_scale_classic` is written by hand (`scale`'s `classic` message, now an ordinary method call). |
+| `tests/suite/` | The `tests/pd` rows as a family of pdlang's compliance suite, written by `scripts/gen_suite.py` (never edited by hand): `cases/cyclone.mk` (each row's `-libpd` and `-pdlang` rows, `exact` and `trace` against the golden vanilla Pd renders with the row's classes' C linked in, its `ORACLE_C` argument), `patches/cyclone/` (a link to each row's `.pd` and its host events in the suite's form) and an empty `deviations.tsv`. `make suite` runs them. |
 | `tests/lib/` | Patches pdlang's `cyclone-ext` leg links with this library and pdlang's shim alone and renders natively and on wasm32 (bit for bit equal), and links for the Cortex-M4 (the `avg~` one). |
 | `census/`, `docs/EXTERNALS.md` | The census of the library (`census/ext_census.py`: which classes pdlang's shim admits and why, its committed table under `census/testdata/`, its self-test `census/test_ext_census.py`) and the document it writes; `census/test_classes.py` runs each described class through pdlang's shim against values its own source defines. |
-| `Makefile`, `scripts/` | The targets below; `scripts/check-provenance.sh` is `make check-provenance`; `scripts/import-from-pdlang.sh` records how the copied files came out of pdlang. |
+| `Makefile`, `scripts/` | The targets below; `scripts/check-provenance.sh` is `make check-provenance`; `scripts/gen_suite.py` writes `tests/suite/` (`make check-suite` holds it to the script); `scripts/import-from-pdlang.sh` records how the copied files came out of pdlang. |
 | `LICENSE` | GPL-3.0-or-later, the licence of this repository's own files (the Makefile, the scripts, the manifest, the tests, this README). |
 
 ## Licences
@@ -65,6 +66,8 @@ they may write. They write nothing else, so this repository may be mounted read-
 | `make check-provenance` | Every file of `src/` and `licenses/` has its `PROVENANCE` line, sha256 and licence. Needs no `PDLANG`. |
 | `make check-census` | `docs/EXTERNALS.md` against the census table (`ext_census.py doc --check`) and the census's self-test. |
 | `make check-classes` | Each described class through pdlang's shim (`census/test_classes.py`). |
+| `make check-suite` | `tests/suite/` against what `scripts/gen_suite.py` writes from `tests/pd/` and the manifest. Needs no `PDLANG`. |
+| `make suite BIN=<compiler>` | The `tests/suite/` rows through pdlang's compliance suite (its `tests/README.md`, "Running another repository's rows"), `BIN` the pdlang compiler they build with; `GOLDEN_CACHE`, `ROWS` and `-j` as that suite takes them. |
 | `make check` | All of them, `lib` for the three targets. |
 
 For example, from a pdlang checkout with `SCRATCH_DIR` set (ci/container.sh mounts this repository
@@ -73,6 +76,14 @@ read-only at a fixed path when `PDLANG_CYCLONE_SRC` names it):
 ```sh
 PDLANG_CYCLONE_SRC=$(realpath ../pdlang-cyclone) ci/container.sh run sh -c \
   'make -C "$PDLANG_CYCLONE_SRC" check PDLANG="$PWD" O="$SCRATCH_DIR/cyc"'
+```
+
+The `tests/suite` rows, the same way (`PDLANG_GOLDEN_CACHE` the shared golden cache, `BIN` a pdlang built in
+the container):
+
+```sh
+PDLANG_CYCLONE_SRC=$(realpath ../pdlang-cyclone) ci/container.sh run sh -c \
+  'make -C "$PDLANG_CYCLONE_SRC" suite PDLANG="$PWD" BIN="$PWD/<pdlang>" O="$SCRATCH_DIR/cyc" GOLDEN_CACHE="$PDLANG_GOLDEN_CACHE" -j4'
 ```
 
 To change a descriptor, edit the manifest (or update a source with its `PROVENANCE` line), run
