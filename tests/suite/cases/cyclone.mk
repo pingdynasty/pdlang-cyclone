@@ -1,7 +1,102 @@
-# The tests/pd rows as a family of pdlang's compliance suite, written by scripts/gen_suite.py from tests/pd/ and
-# manifest.txt (do not edit; run the script again). `make suite` runs them (README.md).
+# The repository's test patches (tests/pd, tests/signal, tests/lib) as a family of pdlang's compliance suite,
+# written by scripts/gen_suite.py from them and manifest.txt (do not edit; run the script again). `make suite`
+# runs them (README.md).
+#
+# Left out (a float into the main signal inlet of a class with no float method: vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal, which changes their audio): p253_f_dbtoa_const, p253_i_delta_const.
 
 ORACLE_INC.cyclone := src/shared
+
+EXT_PATH.p253_a_atodb_ramp := descriptors
+ORACLE_C.p253_a_atodb_ramp := atodb_tilde_setup=src/atodb.c
+p253_a_atodb_ramp-libpd p253_a_atodb_ramp-pdlang: golden/libpd-c/p253_a_atodb_ramp.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_b_atodb_osc := descriptors
+ORACLE_C.p253_b_atodb_osc := atodb_tilde_setup=src/atodb.c
+p253_b_atodb_osc-libpd p253_b_atodb_osc-pdlang: golden/libpd-c/p253_b_atodb_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_c_atodb_const := descriptors
+ORACLE_C.p253_c_atodb_const := atodb_tilde_setup=src/atodb.c
+p253_c_atodb_const-libpd p253_c_atodb_const-pdlang: golden/libpd-c/p253_c_atodb_const.out
+	exact $@ $^
+	trace-except $@ $^ "no method for 'float'"
+
+EXT_PATH.p253_d_dbtoa_ramp := descriptors
+ORACLE_C.p253_d_dbtoa_ramp := dbtoa_tilde_setup=src/dbtoa.c
+p253_d_dbtoa_ramp-libpd p253_d_dbtoa_ramp-pdlang: golden/libpd-c/p253_d_dbtoa_ramp.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_e_dbtoa_osc := descriptors
+ORACLE_C.p253_e_dbtoa_osc := dbtoa_tilde_setup=src/dbtoa.c
+p253_e_dbtoa_osc-libpd p253_e_dbtoa_osc-pdlang: golden/libpd-c/p253_e_dbtoa_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_g_delta_phasor := descriptors
+ORACLE_C.p253_g_delta_phasor := delta_tilde_setup=src/delta.c
+p253_g_delta_phasor-libpd p253_g_delta_phasor-pdlang: golden/libpd-c/p253_g_delta_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_h_delta_noise := descriptors
+ORACLE_C.p253_h_delta_noise := delta_tilde_setup=src/delta.c
+p253_h_delta_noise-libpd p253_h_delta_noise-pdlang: golden/libpd-c/p253_h_delta_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_j_delta_lrshift := descriptors
+ORACLE_C.p253_j_delta_lrshift := delta_tilde_setup=src/delta.c
+p253_j_delta_lrshift-libpd p253_j_delta_lrshift-pdlang: golden/libpd-c/p253_j_delta_lrshift.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_k_phasewrap_x7 := descriptors
+ORACLE_C.p253_k_phasewrap_x7 := phasewrap_tilde_setup=src/phasewrap.c
+p253_k_phasewrap_x7-libpd p253_k_phasewrap_x7-pdlang: golden/libpd-c/p253_k_phasewrap_x7.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_l_phasewrap_xm3 := descriptors
+ORACLE_C.p253_l_phasewrap_xm3 := phasewrap_tilde_setup=src/phasewrap.c
+p253_l_phasewrap_xm3-libpd p253_l_phasewrap_xm3-pdlang: golden/libpd-c/p253_l_phasewrap_xm3.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_m_phasewrap_arg := descriptors
+ORACLE_C.p253_m_phasewrap_arg := phasewrap_tilde_setup=src/phasewrap.c
+p253_m_phasewrap_arg-libpd p253_m_phasewrap_arg-pdlang: golden/libpd-c/p253_m_phasewrap_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_n_trunc_osc := descriptors
+ORACLE_C.p253_n_trunc_osc := trunc_tilde_setup=src/trunc.c
+p253_n_trunc_osc-libpd p253_n_trunc_osc-pdlang: golden/libpd-c/p253_n_trunc_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_o_trunc_arg := descriptors
+ORACLE_C.p253_o_trunc_arg := trunc_tilde_setup=src/trunc.c
+p253_o_trunc_arg-libpd p253_o_trunc_arg-pdlang: golden/libpd-c/p253_o_trunc_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_p_wrap_delta := descriptors
+ORACLE_C.p253_p_wrap_delta := phasewrap_tilde_setup=src/phasewrap.c delta_tilde_setup=src/delta.c
+p253_p_wrap_delta-libpd p253_p_wrap_delta-pdlang: golden/libpd-c/p253_p_wrap_delta.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_q_refused_delta := descriptors
+p253_q_refused_delta-libpd p253_q_refused_delta-pdlang:
+	refused $@ $^ "methods of C externals are not lowered yet"
+
+EXT_PATH.p253_r_refused_phasewrap := descriptors
+p253_r_refused_phasewrap-libpd p253_r_refused_phasewrap-pdlang:
+	refused $@ $^ "methods of C externals are not lowered yet"
 
 EXT_PATH.p254a_atodb_positive := descriptors
 ORACLE_C.p254a_atodb_positive := atodb_tilde_setup=src/atodb.c
@@ -96,6 +191,132 @@ p254o_hostfreq-libpd p254o_hostfreq-pdlang: golden/libpd-c/p254o_hostfreq.out
 EXT_PATH.p254p_subpatch := descriptors
 ORACLE_C.p254p_subpatch := phasewrap_tilde_setup=src/phasewrap.c
 p254p_subpatch-libpd p254p_subpatch-pdlang: golden/libpd-c/p254p_subpatch.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_a_maximum_arg := descriptors
+ORACLE_C.p255_a_maximum_arg := maximum_tilde_setup=src/maximum.c
+p255_a_maximum_arg-libpd p255_a_maximum_arg-pdlang: golden/libpd-c/p255_a_maximum_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_b_maximum_noarg := descriptors
+ORACLE_C.p255_b_maximum_noarg := maximum_tilde_setup=src/maximum.c
+p255_b_maximum_noarg-libpd p255_b_maximum_noarg-pdlang: golden/libpd-c/p255_b_maximum_noarg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_c_minimum_arg := descriptors
+ORACLE_C.p255_c_minimum_arg := minimum_tilde_setup=src/minimum.c
+p255_c_minimum_arg-libpd p255_c_minimum_arg-pdlang: golden/libpd-c/p255_c_minimum_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_d_rdiv_arg := descriptors
+ORACLE_C.p255_d_rdiv_arg := rdiv_tilde_setup=src/rdiv.c
+p255_d_rdiv_arg-libpd p255_d_rdiv_arg-pdlang: golden/libpd-c/p255_d_rdiv_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_e_rminus_arg := descriptors
+ORACLE_C.p255_e_rminus_arg := rminus_tilde_setup=src/rminus.c
+p255_e_rminus_arg-libpd p255_e_rminus_arg-pdlang: golden/libpd-c/p255_e_rminus_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_f_modulo_arg := descriptors
+ORACLE_C.p255_f_modulo_arg := modulo_tilde_setup=src/modulo.c
+p255_f_modulo_arg-libpd p255_f_modulo_arg-pdlang: golden/libpd-c/p255_f_modulo_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_g_pow_arg := descriptors
+ORACLE_C.p255_g_pow_arg := Pow_tilde_setup=src/pow.c
+p255_g_pow_arg-libpd p255_g_pow_arg-pdlang: golden/libpd-c/p255_g_pow_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_h_downsamp_arg := descriptors
+ORACLE_C.p255_h_downsamp_arg := downsamp_tilde_setup=src/downsamp.c
+p255_h_downsamp_arg-libpd p255_h_downsamp_arg-pdlang: golden/libpd-c/p255_h_downsamp_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_i_downsamp_clamped := descriptors
+ORACLE_C.p255_i_downsamp_clamped := downsamp_tilde_setup=src/downsamp.c
+p255_i_downsamp_clamped-libpd p255_i_downsamp_clamped-pdlang: golden/libpd-c/p255_i_downsamp_clamped.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_j_clip_args := descriptors
+ORACLE_C.p255_j_clip_args := Clip_tilde_setup=src/clip.c
+p255_j_clip_args-libpd p255_j_clip_args-pdlang: golden/libpd-c/p255_j_clip_args.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_k_clip_one_arg := descriptors
+ORACLE_C.p255_k_clip_one_arg := Clip_tilde_setup=src/clip.c
+p255_k_clip_one_arg-libpd p255_k_clip_one_arg-pdlang: golden/libpd-c/p255_k_clip_one_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_l_thresh_args := descriptors
+ORACLE_C.p255_l_thresh_args := thresh_tilde_setup=src/thresh.c
+p255_l_thresh_args-libpd p255_l_thresh_args-pdlang: golden/libpd-c/p255_l_thresh_args.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_m_degrade_args := descriptors
+ORACLE_C.p255_m_degrade_args := degrade_tilde_setup=src/degrade.c
+p255_m_degrade_args-libpd p255_m_degrade_args-pdlang: golden/libpd-c/p255_m_degrade_args.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_n_degrade_default := descriptors
+ORACLE_C.p255_n_degrade_default := degrade_tilde_setup=src/degrade.c
+p255_n_degrade_default-libpd p255_n_degrade_default-pdlang: golden/libpd-c/p255_n_degrade_default.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_o_maximum_signal_over_arg := descriptors
+ORACLE_C.p255_o_maximum_signal_over_arg := maximum_tilde_setup=src/maximum.c
+p255_o_maximum_signal_over_arg-libpd p255_o_maximum_signal_over_arg-pdlang: golden/libpd-c/p255_o_maximum_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_p_maximum_float_over_arg := descriptors
+ORACLE_C.p255_p_maximum_float_over_arg := maximum_tilde_setup=src/maximum.c
+p255_p_maximum_float_over_arg-libpd p255_p_maximum_float_over_arg-pdlang: golden/libpd-c/p255_p_maximum_float_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_q_series := descriptors
+ORACLE_C.p255_q_series := maximum_tilde_setup=src/maximum.c minimum_tilde_setup=src/minimum.c
+p255_q_series-libpd p255_q_series-pdlang: golden/libpd-c/p255_q_series.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_r_maximum_main_unconnected := descriptors
+ORACLE_C.p255_r_maximum_main_unconnected := maximum_tilde_setup=src/maximum.c
+p255_r_maximum_main_unconnected-libpd p255_r_maximum_main_unconnected-pdlang: golden/libpd-c/p255_r_maximum_main_unconnected.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_s_clip_float_over_arg := descriptors
+ORACLE_C.p255_s_clip_float_over_arg := Clip_tilde_setup=src/clip.c
+p255_s_clip_float_over_arg-libpd p255_s_clip_float_over_arg-pdlang: golden/libpd-c/p255_s_clip_float_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_t_degrade_float_bits := descriptors
+ORACLE_C.p255_t_degrade_float_bits := degrade_tilde_setup=src/degrade.c
+p255_t_degrade_float_bits-libpd p255_t_degrade_float_bits-pdlang: golden/libpd-c/p255_t_degrade_float_bits.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p255_u_modulo_noarg_zero := descriptors
+ORACLE_C.p255_u_modulo_noarg_zero := modulo_tilde_setup=src/modulo.c
+p255_u_modulo_noarg_zero-libpd p255_u_modulo_noarg_zero-pdlang: golden/libpd-c/p255_u_modulo_noarg_zero.out
 	exact $@ $^
 	trace $@ $^
 
@@ -380,6 +601,100 @@ ORACLE_C.p256zu_subpatch := degrade_tilde_setup=src/degrade.c
 p256zu_subpatch-libpd p256zu_subpatch-pdlang: golden/libpd-c/p256zu_subpatch.out
 	exact $@ $^
 	trace $@ $^
+
+EXT_PATH.p257_a_zerox_osc_count := descriptors
+ORACLE_C.p257_a_zerox_osc_count := zerox_tilde_setup=src/zerox.c
+p257_a_zerox_osc_count-libpd p257_a_zerox_osc_count-pdlang: golden/libpd-c/p257_a_zerox_osc_count.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_b_zerox_osc_marker := descriptors
+ORACLE_C.p257_b_zerox_osc_marker := zerox_tilde_setup=src/zerox.c
+p257_b_zerox_osc_marker-libpd p257_b_zerox_osc_marker-pdlang: golden/libpd-c/p257_b_zerox_osc_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_c_zerox_noise_noarg_marker := descriptors
+ORACLE_C.p257_c_zerox_noise_noarg_marker := zerox_tilde_setup=src/zerox.c
+p257_c_zerox_noise_noarg_marker-libpd p257_c_zerox_noise_noarg_marker-pdlang: golden/libpd-c/p257_c_zerox_noise_noarg_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_d_zerox_noise_half_marker := descriptors
+ORACLE_C.p257_d_zerox_noise_half_marker := zerox_tilde_setup=src/zerox.c
+p257_d_zerox_noise_half_marker-libpd p257_d_zerox_noise_half_marker-pdlang: golden/libpd-c/p257_d_zerox_noise_half_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_e_zerox_noise_half_count := descriptors
+ORACLE_C.p257_e_zerox_noise_half_count := zerox_tilde_setup=src/zerox.c
+p257_e_zerox_noise_half_count-libpd p257_e_zerox_noise_half_count-pdlang: golden/libpd-c/p257_e_zerox_noise_half_count.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_f_zerox_osc_neg2_marker := descriptors
+ORACLE_C.p257_f_zerox_osc_neg2_marker := zerox_tilde_setup=src/zerox.c
+p257_f_zerox_osc_neg2_marker-libpd p257_f_zerox_osc_neg2_marker-pdlang: golden/libpd-c/p257_f_zerox_osc_neg2_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_g_zerox_osc_zero_marker := descriptors
+ORACLE_C.p257_g_zerox_osc_zero_marker := zerox_tilde_setup=src/zerox.c
+p257_g_zerox_osc_zero_marker-libpd p257_g_zerox_osc_zero_marker-pdlang: golden/libpd-c/p257_g_zerox_osc_zero_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_h_zerox_osc_neg2_count := descriptors
+ORACLE_C.p257_h_zerox_osc_neg2_count := zerox_tilde_setup=src/zerox.c
+p257_h_zerox_osc_neg2_count-libpd p257_h_zerox_osc_neg2_count-pdlang: golden/libpd-c/p257_h_zerox_osc_neg2_count.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_i_zerox_starts_negative_marker := descriptors
+ORACLE_C.p257_i_zerox_starts_negative_marker := zerox_tilde_setup=src/zerox.c
+p257_i_zerox_starts_negative_marker-libpd p257_i_zerox_starts_negative_marker-pdlang: golden/libpd-c/p257_i_zerox_starts_negative_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_j_zerox_stays_positive_silent := descriptors
+ORACLE_C.p257_j_zerox_stays_positive_silent := zerox_tilde_setup=src/zerox.c
+p257_j_zerox_stays_positive_silent-libpd p257_j_zerox_stays_positive_silent-pdlang: golden/libpd-c/p257_j_zerox_stays_positive_silent.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_k_zerox_held_zero_silent := descriptors
+ORACLE_C.p257_k_zerox_held_zero_silent := zerox_tilde_setup=src/zerox.c
+p257_k_zerox_held_zero_silent-libpd p257_k_zerox_held_zero_silent-pdlang: golden/libpd-c/p257_k_zerox_held_zero_silent.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_l_zerox_after_delta_marker := descriptors
+ORACLE_C.p257_l_zerox_after_delta_marker := delta_tilde_setup=src/delta.c zerox_tilde_setup=src/zerox.c
+p257_l_zerox_after_delta_marker-libpd p257_l_zerox_after_delta_marker-pdlang: golden/libpd-c/p257_l_zerox_after_delta_marker.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_m_zerox_both_outlets := descriptors
+ORACLE_C.p257_m_zerox_both_outlets := zerox_tilde_setup=src/zerox.c
+p257_m_zerox_both_outlets-libpd p257_m_zerox_both_outlets-pdlang: golden/libpd-c/p257_m_zerox_both_outlets.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_n_zerox_into_trunc := descriptors
+ORACLE_C.p257_n_zerox_into_trunc := trunc_tilde_setup=src/trunc.c zerox_tilde_setup=src/zerox.c
+p257_n_zerox_into_trunc-libpd p257_n_zerox_into_trunc-pdlang: golden/libpd-c/p257_n_zerox_into_trunc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_o_all18_classes := descriptors
+ORACLE_C.p257_o_all18_classes := phasewrap_tilde_setup=src/phasewrap.c atodb_tilde_setup=src/atodb.c dbtoa_tilde_setup=src/dbtoa.c delta_tilde_setup=src/delta.c trunc_tilde_setup=src/trunc.c zerox_tilde_setup=src/zerox.c rdiv_tilde_setup=src/rdiv.c maximum_tilde_setup=src/maximum.c minimum_tilde_setup=src/minimum.c Pow_tilde_setup=src/pow.c downsamp_tilde_setup=src/downsamp.c rminus_tilde_setup=src/rminus.c modulo_tilde_setup=src/modulo.c degrade_tilde_setup=src/degrade.c thresh_tilde_setup=src/thresh.c Clip_tilde_setup=src/clip.c
+p257_o_all18_classes-libpd p257_o_all18_classes-pdlang: golden/libpd-c/p257_o_all18_classes.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p257_p_refused_zerox_set := descriptors
+p257_p_refused_zerox_set-libpd p257_p_refused_zerox_set-pdlang:
+	refused $@ $^ "methods of C externals are not lowered yet"
 
 EXT_PATH.p258a_osc_noarg_marker := descriptors
 ORACLE_C.p258a_osc_noarg_marker := zerox_tilde_setup=src/zerox.c
@@ -708,6 +1023,254 @@ p261q_host_ft1-libpd p261q_host_ft1-pdlang: golden/libpd-c/p261q_host_ft1.out
 EXT_PATH.p261r_host_ft1_at_clock := descriptors
 ORACLE_C.p261r_host_ft1_at_clock := peakamp_tilde_setup=src/peakamp.c
 p261r_host_ft1_at_clock-libpd p261r_host_ft1_at_clock-pdlang: golden/libpd-c/p261r_host_ft1_at_clock.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_a_onepole_arg_noise := descriptors
+ORACLE_C.p262_a_onepole_arg_noise := onepole_tilde_setup=src/onepole.c
+p262_a_onepole_arg_noise-libpd p262_a_onepole_arg_noise-pdlang: golden/libpd-c/p262_a_onepole_arg_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_b_onepole_noarg_osc := descriptors
+ORACLE_C.p262_b_onepole_noarg_osc := onepole_tilde_setup=src/onepole.c
+p262_b_onepole_noarg_osc-libpd p262_b_onepole_noarg_osc-pdlang: golden/libpd-c/p262_b_onepole_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_c_onepole_signal_over_arg := descriptors
+ORACLE_C.p262_c_onepole_signal_over_arg := onepole_tilde_setup=src/onepole.c
+p262_c_onepole_signal_over_arg-libpd p262_c_onepole_signal_over_arg-pdlang: golden/libpd-c/p262_c_onepole_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_d_onepole_float_inlet := descriptors
+ORACLE_C.p262_d_onepole_float_inlet := onepole_tilde_setup=src/onepole.c
+p262_d_onepole_float_inlet-libpd p262_d_onepole_float_inlet-pdlang: golden/libpd-c/p262_d_onepole_float_inlet.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_e_onepole_stopped_source := descriptors
+ORACLE_C.p262_e_onepole_stopped_source := onepole_tilde_setup=src/onepole.c
+p262_e_onepole_stopped_source-libpd p262_e_onepole_stopped_source-pdlang: golden/libpd-c/p262_e_onepole_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_f_lores_args_noise := descriptors
+ORACLE_C.p262_f_lores_args_noise := lores_tilde_setup=src/lores.c
+p262_f_lores_args_noise-libpd p262_f_lores_args_noise-pdlang: golden/libpd-c/p262_f_lores_args_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_g_lores_noarg_osc := descriptors
+ORACLE_C.p262_g_lores_noarg_osc := lores_tilde_setup=src/lores.c
+p262_g_lores_noarg_osc-libpd p262_g_lores_noarg_osc-pdlang: golden/libpd-c/p262_g_lores_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_h_lores_signal_over_arg := descriptors
+ORACLE_C.p262_h_lores_signal_over_arg := lores_tilde_setup=src/lores.c
+p262_h_lores_signal_over_arg-libpd p262_h_lores_signal_over_arg-pdlang: golden/libpd-c/p262_h_lores_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_i_lores_float_res := descriptors
+ORACLE_C.p262_i_lores_float_res := lores_tilde_setup=src/lores.c
+p262_i_lores_float_res-libpd p262_i_lores_float_res-pdlang: golden/libpd-c/p262_i_lores_float_res.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_j_reson_args_noise := descriptors
+ORACLE_C.p262_j_reson_args_noise := reson_tilde_setup=src/reson.c
+p262_j_reson_args_noise-libpd p262_j_reson_args_noise-pdlang: golden/libpd-c/p262_j_reson_args_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_k_reson_noarg_osc := descriptors
+ORACLE_C.p262_k_reson_noarg_osc := reson_tilde_setup=src/reson.c
+p262_k_reson_noarg_osc-libpd p262_k_reson_noarg_osc-pdlang: golden/libpd-c/p262_k_reson_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_l_reson_float_gain := descriptors
+ORACLE_C.p262_l_reson_float_gain := reson_tilde_setup=src/reson.c
+p262_l_reson_float_gain-libpd p262_l_reson_float_gain-pdlang: golden/libpd-c/p262_l_reson_float_gain.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_m_reson_signal_over_arg := descriptors
+ORACLE_C.p262_m_reson_signal_over_arg := reson_tilde_setup=src/reson.c
+p262_m_reson_signal_over_arg-libpd p262_m_reson_signal_over_arg-pdlang: golden/libpd-c/p262_m_reson_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_n_phaseshift_args_noise := descriptors
+ORACLE_C.p262_n_phaseshift_args_noise := phaseshift_tilde_setup=src/phaseshift.c
+p262_n_phaseshift_args_noise-libpd p262_n_phaseshift_args_noise-pdlang: golden/libpd-c/p262_n_phaseshift_args_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_o_phaseshift_noarg_osc := descriptors
+ORACLE_C.p262_o_phaseshift_noarg_osc := phaseshift_tilde_setup=src/phaseshift.c
+p262_o_phaseshift_noarg_osc-libpd p262_o_phaseshift_noarg_osc-pdlang: golden/libpd-c/p262_o_phaseshift_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_p_phaseshift_signal_freq := descriptors
+ORACLE_C.p262_p_phaseshift_signal_freq := phaseshift_tilde_setup=src/phaseshift.c
+p262_p_phaseshift_signal_freq-libpd p262_p_phaseshift_signal_freq-pdlang: golden/libpd-c/p262_p_phaseshift_signal_freq.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_q_phaseshift_float_q := descriptors
+ORACLE_C.p262_q_phaseshift_float_q := phaseshift_tilde_setup=src/phaseshift.c
+p262_q_phaseshift_float_q-libpd p262_q_phaseshift_float_q-pdlang: golden/libpd-c/p262_q_phaseshift_float_q.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_r_deltaclip_args_osc := descriptors
+ORACLE_C.p262_r_deltaclip_args_osc := deltaclip_tilde_setup=src/deltaclip.c
+p262_r_deltaclip_args_osc-libpd p262_r_deltaclip_args_osc-pdlang: golden/libpd-c/p262_r_deltaclip_args_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_s_deltaclip_noarg_noise := descriptors
+ORACLE_C.p262_s_deltaclip_noarg_noise := deltaclip_tilde_setup=src/deltaclip.c
+p262_s_deltaclip_noarg_noise-libpd p262_s_deltaclip_noarg_noise-pdlang: golden/libpd-c/p262_s_deltaclip_noarg_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_t_deltaclip_signal_bounds := descriptors
+ORACLE_C.p262_t_deltaclip_signal_bounds := deltaclip_tilde_setup=src/deltaclip.c
+p262_t_deltaclip_signal_bounds-libpd p262_t_deltaclip_signal_bounds-pdlang: golden/libpd-c/p262_t_deltaclip_signal_bounds.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_u_deltaclip_float_hi := descriptors
+ORACLE_C.p262_u_deltaclip_float_hi := deltaclip_tilde_setup=src/deltaclip.c
+p262_u_deltaclip_float_hi-libpd p262_u_deltaclip_float_hi-pdlang: golden/libpd-c/p262_u_deltaclip_float_hi.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_v_round_arg_osc := descriptors
+ORACLE_C.p262_v_round_arg_osc := round_tilde_setup=src/round.c
+p262_v_round_arg_osc-libpd p262_v_round_arg_osc-pdlang: golden/libpd-c/p262_v_round_arg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_w_round_noarg_noise := descriptors
+ORACLE_C.p262_w_round_noarg_noise := round_tilde_setup=src/round.c
+p262_w_round_noarg_noise-libpd p262_w_round_noarg_noise-pdlang: golden/libpd-c/p262_w_round_noarg_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_x_round_signal_step := descriptors
+ORACLE_C.p262_x_round_signal_step := round_tilde_setup=src/round.c
+p262_x_round_signal_step-libpd p262_x_round_signal_step-pdlang: golden/libpd-c/p262_x_round_signal_step.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_y_round_float_step := descriptors
+ORACLE_C.p262_y_round_float_step := round_tilde_setup=src/round.c
+p262_y_round_float_step-libpd p262_y_round_float_step-pdlang: golden/libpd-c/p262_y_round_float_step.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_za_cross_low_noise := descriptors
+ORACLE_C.p262_za_cross_low_noise := cross_tilde_setup=src/cross.c
+p262_za_cross_low_noise-libpd p262_za_cross_low_noise-pdlang: golden/libpd-c/p262_za_cross_low_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zb_cross_high_noise := descriptors
+ORACLE_C.p262_zb_cross_high_noise := cross_tilde_setup=src/cross.c
+p262_zb_cross_high_noise-libpd p262_zb_cross_high_noise-pdlang: golden/libpd-c/p262_zb_cross_high_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zc_cross_both_osc := descriptors
+ORACLE_C.p262_zc_cross_both_osc := cross_tilde_setup=src/cross.c
+p262_zc_cross_both_osc-libpd p262_zc_cross_both_osc-pdlang: golden/libpd-c/p262_zc_cross_both_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zd_cross_signal_freq := descriptors
+ORACLE_C.p262_zd_cross_signal_freq := cross_tilde_setup=src/cross.c
+p262_zd_cross_signal_freq-libpd p262_zd_cross_signal_freq-pdlang: golden/libpd-c/p262_zd_cross_signal_freq.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_ze_cross_noarg_phasor := descriptors
+ORACLE_C.p262_ze_cross_noarg_phasor := cross_tilde_setup=src/cross.c
+p262_ze_cross_noarg_phasor-libpd p262_ze_cross_noarg_phasor-pdlang: golden/libpd-c/p262_ze_cross_noarg_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zf_cross_stopped_source := descriptors
+ORACLE_C.p262_zf_cross_stopped_source := cross_tilde_setup=src/cross.c
+p262_zf_cross_stopped_source-libpd p262_zf_cross_stopped_source-pdlang: golden/libpd-c/p262_zf_cross_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zg_triangle_arg_phasor := descriptors
+ORACLE_C.p262_zg_triangle_arg_phasor := triangle_tilde_setup=src/triangle.c
+p262_zg_triangle_arg_phasor-libpd p262_zg_triangle_arg_phasor-pdlang: golden/libpd-c/p262_zg_triangle_arg_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zh_triangle_noarg_phasor := descriptors
+ORACLE_C.p262_zh_triangle_noarg_phasor := triangle_tilde_setup=src/triangle.c
+p262_zh_triangle_noarg_phasor-libpd p262_zh_triangle_noarg_phasor-pdlang: golden/libpd-c/p262_zh_triangle_noarg_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zi_triangle_signal_peak := descriptors
+ORACLE_C.p262_zi_triangle_signal_peak := triangle_tilde_setup=src/triangle.c
+p262_zi_triangle_signal_peak-libpd p262_zi_triangle_signal_peak-pdlang: golden/libpd-c/p262_zi_triangle_signal_peak.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zj_triangle_float_peak := descriptors
+ORACLE_C.p262_zj_triangle_float_peak := triangle_tilde_setup=src/triangle.c
+p262_zj_triangle_float_peak-libpd p262_zj_triangle_float_peak-pdlang: golden/libpd-c/p262_zj_triangle_float_peak.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zk_triangle_noise := descriptors
+ORACLE_C.p262_zk_triangle_noise := triangle_tilde_setup=src/triangle.c
+p262_zk_triangle_noise-libpd p262_zk_triangle_noise-pdlang: golden/libpd-c/p262_zk_triangle_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zl_series_onepole_lores := descriptors
+ORACLE_C.p262_zl_series_onepole_lores := lores_tilde_setup=src/lores.c onepole_tilde_setup=src/onepole.c
+p262_zl_series_onepole_lores-libpd p262_zl_series_onepole_lores-pdlang: golden/libpd-c/p262_zl_series_onepole_lores.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zm_series_round_phaseshift_cross := descriptors
+ORACLE_C.p262_zm_series_round_phaseshift_cross := cross_tilde_setup=src/cross.c phaseshift_tilde_setup=src/phaseshift.c round_tilde_setup=src/round.c
+p262_zm_series_round_phaseshift_cross-libpd p262_zm_series_round_phaseshift_cross-pdlang: golden/libpd-c/p262_zm_series_round_phaseshift_cross.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zn_refused_onepole_clear := descriptors
+p262_zn_refused_onepole_clear-libpd p262_zn_refused_onepole_clear-pdlang:
+	refused $@ $^ "methods of C externals are not lowered yet"
+
+EXT_PATH.p262_zo_refused_triangle_lo := descriptors
+p262_zo_refused_triangle_lo-libpd p262_zo_refused_triangle_lo-pdlang:
+	refused $@ $^ "methods of C externals are not lowered yet"
+
+EXT_PATH.p262_zz_all29_classes := descriptors
+ORACLE_C.p262_zz_all29_classes := avg_tilde_setup=src/avg.c peakamp_tilde_setup=src/peakamp.c phasewrap_tilde_setup=src/phasewrap.c atodb_tilde_setup=src/atodb.c dbtoa_tilde_setup=src/dbtoa.c delta_tilde_setup=src/delta.c trunc_tilde_setup=src/trunc.c zerox_tilde_setup=src/zerox.c rdiv_tilde_setup=src/rdiv.c maximum_tilde_setup=src/maximum.c minimum_tilde_setup=src/minimum.c Pow_tilde_setup=src/pow.c downsamp_tilde_setup=src/downsamp.c rminus_tilde_setup=src/rminus.c modulo_tilde_setup=src/modulo.c degrade_tilde_setup=src/degrade.c thresh_tilde_setup=src/thresh.c Clip_tilde_setup=src/clip.c cross_tilde_setup=src/cross.c deltaclip_tilde_setup=src/deltaclip.c lores_tilde_setup=src/lores.c onepole_tilde_setup=src/onepole.c phaseshift_tilde_setup=src/phaseshift.c reson_tilde_setup=src/reson.c round_tilde_setup=src/round.c scale_tilde_setup=src/scale.c svf_tilde_setup=src/svf.c trapezoid_tilde_setup=src/trapezoid.c triangle_tilde_setup=src/triangle.c
+p262_zz_all29_classes-libpd p262_zz_all29_classes-pdlang: golden/libpd-c/p262_zz_all29_classes.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p262_zzz_control_classes := descriptors
+ORACLE_C.p262_zzz_control_classes := atanh_setup=src/control/atanh.c asinh_setup=src/control/asinh.c rminus_setup=src/control/rminus.c rdiv_setup=src/control/rdiv.c acosh_setup=src/control/acosh.c acos_setup=src/control/acos.c asin_setup=src/control/asin.c cosh_setup=src/control/cosh.c sinh_setup=src/control/sinh.c poltocar_setup=src/control/poltocar.c cartopol_setup=src/control/cartopol.c mean_setup=src/control/mean.c linedrive_setup=src/control/linedrive.c maximum_setup=src/control/maximum.c minimum_setup=src/control/minimum.c split_setup=src/control/split.c accum_setup=src/control/accum.c peak_setup=src/control/peak.c trough_setup=src/control/trough.c scale_setup=src/control/scale.c
+p262_zzz_control_classes-libpd p262_zzz_control_classes-pdlang: golden/libpd-c/p262_zzz_control_classes.out
 	exact $@ $^
 	trace $@ $^
 
@@ -3099,6 +3662,168 @@ p269zzd_subpatch_trapezoid-libpd p269zzd_subpatch_trapezoid-pdlang: golden/libpd
 	exact $@ $^
 	trace $@ $^
 
+EXT_PATH.p270_a_svf_args_noise := descriptors
+ORACLE_C.p270_a_svf_args_noise := svf_tilde_setup=src/svf.c
+p270_a_svf_args_noise-libpd p270_a_svf_args_noise-pdlang: golden/libpd-c/p270_a_svf_args_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_b_svf_high_osc := descriptors
+ORACLE_C.p270_b_svf_high_osc := svf_tilde_setup=src/svf.c
+p270_b_svf_high_osc-libpd p270_b_svf_high_osc-pdlang: golden/libpd-c/p270_b_svf_high_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_c_svf_band_noise := descriptors
+ORACLE_C.p270_c_svf_band_noise := svf_tilde_setup=src/svf.c
+p270_c_svf_band_noise-libpd p270_c_svf_band_noise-pdlang: golden/libpd-c/p270_c_svf_band_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_d_svf_notch_osc := descriptors
+ORACLE_C.p270_d_svf_notch_osc := svf_tilde_setup=src/svf.c
+p270_d_svf_notch_osc-libpd p270_d_svf_notch_osc-pdlang: golden/libpd-c/p270_d_svf_notch_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_e_svf_noarg_osc := descriptors
+ORACLE_C.p270_e_svf_noarg_osc := svf_tilde_setup=src/svf.c
+p270_e_svf_noarg_osc-libpd p270_e_svf_noarg_osc-pdlang: golden/libpd-c/p270_e_svf_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_f_svf_signal_over_arg := descriptors
+ORACLE_C.p270_f_svf_signal_over_arg := svf_tilde_setup=src/svf.c
+p270_f_svf_signal_over_arg-libpd p270_f_svf_signal_over_arg-pdlang: golden/libpd-c/p270_f_svf_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_g_svf_float_freq := descriptors
+ORACLE_C.p270_g_svf_float_freq := svf_tilde_setup=src/svf.c
+p270_g_svf_float_freq-libpd p270_g_svf_float_freq-pdlang: golden/libpd-c/p270_g_svf_float_freq.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_h_svf_float_q := descriptors
+ORACLE_C.p270_h_svf_float_q := svf_tilde_setup=src/svf.c
+p270_h_svf_float_q-libpd p270_h_svf_float_q-pdlang: golden/libpd-c/p270_h_svf_float_q.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_i_svf_stopped_source := descriptors
+ORACLE_C.p270_i_svf_stopped_source := svf_tilde_setup=src/svf.c
+p270_i_svf_stopped_source-libpd p270_i_svf_stopped_source-pdlang: golden/libpd-c/p270_i_svf_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_j_svf_all_outlets_noise := descriptors
+ORACLE_C.p270_j_svf_all_outlets_noise := svf_tilde_setup=src/svf.c
+p270_j_svf_all_outlets_noise-libpd p270_j_svf_all_outlets_noise-pdlang: golden/libpd-c/p270_j_svf_all_outlets_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_k_scale_args_phasor := descriptors
+ORACLE_C.p270_k_scale_args_phasor := scale_tilde_setup=src/scale.c
+p270_k_scale_args_phasor-libpd p270_k_scale_args_phasor-pdlang: golden/libpd-c/p270_k_scale_args_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_l_scale_exp2_osc := descriptors
+ORACLE_C.p270_l_scale_exp2_osc := scale_tilde_setup=src/scale.c
+p270_l_scale_exp2_osc-libpd p270_l_scale_exp2_osc-pdlang: golden/libpd-c/p270_l_scale_exp2_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_m_scale_noarg_osc := descriptors
+ORACLE_C.p270_m_scale_noarg_osc := scale_tilde_setup=src/scale.c
+p270_m_scale_noarg_osc-libpd p270_m_scale_noarg_osc-pdlang: golden/libpd-c/p270_m_scale_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_n_scale_signal_over_arg := descriptors
+ORACLE_C.p270_n_scale_signal_over_arg := scale_tilde_setup=src/scale.c
+p270_n_scale_signal_over_arg-libpd p270_n_scale_signal_over_arg-pdlang: golden/libpd-c/p270_n_scale_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_o_scale_float_exponent := descriptors
+ORACLE_C.p270_o_scale_float_exponent := scale_tilde_setup=src/scale.c
+p270_o_scale_float_exponent-libpd p270_o_scale_float_exponent-pdlang: golden/libpd-c/p270_o_scale_float_exponent.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_p_scale_float_range := descriptors
+ORACLE_C.p270_p_scale_float_range := scale_tilde_setup=src/scale.c
+p270_p_scale_float_range-libpd p270_p_scale_float_range-pdlang: golden/libpd-c/p270_p_scale_float_range.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_q_scale_noise_past_range := descriptors
+ORACLE_C.p270_q_scale_noise_past_range := scale_tilde_setup=src/scale.c
+p270_q_scale_noise_past_range-libpd p270_q_scale_noise_past_range-pdlang: golden/libpd-c/p270_q_scale_noise_past_range.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_r_scale_stopped_source := descriptors
+ORACLE_C.p270_r_scale_stopped_source := scale_tilde_setup=src/scale.c
+p270_r_scale_stopped_source-libpd p270_r_scale_stopped_source-pdlang: golden/libpd-c/p270_r_scale_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_s_trapezoid_args_phasor := descriptors
+ORACLE_C.p270_s_trapezoid_args_phasor := trapezoid_tilde_setup=src/trapezoid.c
+p270_s_trapezoid_args_phasor-libpd p270_s_trapezoid_args_phasor-pdlang: golden/libpd-c/p270_s_trapezoid_args_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_t_trapezoid_noarg_phasor := descriptors
+ORACLE_C.p270_t_trapezoid_noarg_phasor := trapezoid_tilde_setup=src/trapezoid.c
+p270_t_trapezoid_noarg_phasor-libpd p270_t_trapezoid_noarg_phasor-pdlang: golden/libpd-c/p270_t_trapezoid_noarg_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_u_trapezoid_signal_over_arg := descriptors
+ORACLE_C.p270_u_trapezoid_signal_over_arg := trapezoid_tilde_setup=src/trapezoid.c
+p270_u_trapezoid_signal_over_arg-libpd p270_u_trapezoid_signal_over_arg-pdlang: golden/libpd-c/p270_u_trapezoid_signal_over_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_v_trapezoid_float_up := descriptors
+ORACLE_C.p270_v_trapezoid_float_up := trapezoid_tilde_setup=src/trapezoid.c
+p270_v_trapezoid_float_up-libpd p270_v_trapezoid_float_up-pdlang: golden/libpd-c/p270_v_trapezoid_float_up.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_w_trapezoid_float_down := descriptors
+ORACLE_C.p270_w_trapezoid_float_down := trapezoid_tilde_setup=src/trapezoid.c
+p270_w_trapezoid_float_down-libpd p270_w_trapezoid_float_down-pdlang: golden/libpd-c/p270_w_trapezoid_float_down.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_x_trapezoid_equal_fractions := descriptors
+ORACLE_C.p270_x_trapezoid_equal_fractions := trapezoid_tilde_setup=src/trapezoid.c
+p270_x_trapezoid_equal_fractions-libpd p270_x_trapezoid_equal_fractions-pdlang: golden/libpd-c/p270_x_trapezoid_equal_fractions.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_y_trapezoid_zero_one_noise := descriptors
+ORACLE_C.p270_y_trapezoid_zero_one_noise := trapezoid_tilde_setup=src/trapezoid.c
+p270_y_trapezoid_zero_one_noise-libpd p270_y_trapezoid_zero_one_noise-pdlang: golden/libpd-c/p270_y_trapezoid_zero_one_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_za_trapezoid_stopped_source := descriptors
+ORACLE_C.p270_za_trapezoid_stopped_source := trapezoid_tilde_setup=src/trapezoid.c
+p270_za_trapezoid_stopped_source-libpd p270_za_trapezoid_stopped_source-pdlang: golden/libpd-c/p270_za_trapezoid_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p270_zb_series_trapezoid_scale_svf := descriptors
+ORACLE_C.p270_zb_series_trapezoid_scale_svf := scale_tilde_setup=src/scale.c svf_tilde_setup=src/svf.c trapezoid_tilde_setup=src/trapezoid.c
+p270_zb_series_trapezoid_scale_svf-libpd p270_zb_series_trapezoid_scale_svf-pdlang: golden/libpd-c/p270_zb_series_trapezoid_scale_svf.out
+	exact $@ $^
+	trace $@ $^
+
 EXT_PATH.p271a_change_phasor_rising := descriptors
 ORACLE_C.p271a_change_phasor_rising := change_tilde_setup=src/change.c
 p271a_change_phasor_rising-libpd p271a_change_phasor_rising-pdlang: golden/libpd-c/p271a_change_phasor_rising.out
@@ -3321,6 +4046,120 @@ p271zk_series_change_overdrive-libpd p271zk_series_change_overdrive-pdlang: gold
 	exact $@ $^
 	trace $@ $^
 
+EXT_PATH.p272_a_change_noise := descriptors
+ORACLE_C.p272_a_change_noise := change_tilde_setup=src/change.c
+p272_a_change_noise-libpd p272_a_change_noise-pdlang: golden/libpd-c/p272_a_change_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_b_change_osc := descriptors
+ORACLE_C.p272_b_change_osc := change_tilde_setup=src/change.c
+p272_b_change_osc-libpd p272_b_change_osc-pdlang: golden/libpd-c/p272_b_change_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_c_change_phasor_wrap := descriptors
+ORACLE_C.p272_c_change_phasor_wrap := change_tilde_setup=src/change.c
+p272_c_change_phasor_wrap-libpd p272_c_change_phasor_wrap-pdlang: golden/libpd-c/p272_c_change_phasor_wrap.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_d_change_stopped_source := descriptors
+ORACLE_C.p272_d_change_stopped_source := change_tilde_setup=src/change.c
+p272_d_change_stopped_source-libpd p272_d_change_stopped_source-pdlang: golden/libpd-c/p272_d_change_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_e_overdrive_args_noise := descriptors
+ORACLE_C.p272_e_overdrive_args_noise := overdrive_tilde_setup=src/overdrive.c
+p272_e_overdrive_args_noise-libpd p272_e_overdrive_args_noise-pdlang: golden/libpd-c/p272_e_overdrive_args_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_f_overdrive_noarg_osc := descriptors
+ORACLE_C.p272_f_overdrive_noarg_osc := overdrive_tilde_setup=src/overdrive.c
+p272_f_overdrive_noarg_osc-libpd p272_f_overdrive_noarg_osc-pdlang: golden/libpd-c/p272_f_overdrive_noarg_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_g_overdrive_signal_drive := descriptors
+ORACLE_C.p272_g_overdrive_signal_drive := overdrive_tilde_setup=src/overdrive.c
+p272_g_overdrive_signal_drive-libpd p272_g_overdrive_signal_drive-pdlang: golden/libpd-c/p272_g_overdrive_signal_drive.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_h_overdrive_float_drive := descriptors
+ORACLE_C.p272_h_overdrive_float_drive := overdrive_tilde_setup=src/overdrive.c
+p272_h_overdrive_float_drive-libpd p272_h_overdrive_float_drive-pdlang: golden/libpd-c/p272_h_overdrive_float_drive.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_i_overdrive_past_range := descriptors
+ORACLE_C.p272_i_overdrive_past_range := overdrive_tilde_setup=src/overdrive.c
+p272_i_overdrive_past_range-libpd p272_i_overdrive_past_range-pdlang: golden/libpd-c/p272_i_overdrive_past_range.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_j_overdrive_stopped_source := descriptors
+ORACLE_C.p272_j_overdrive_stopped_source := overdrive_tilde_setup=src/overdrive.c
+p272_j_overdrive_stopped_source-libpd p272_j_overdrive_stopped_source-pdlang: golden/libpd-c/p272_j_overdrive_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_k_mstosamps_osc := descriptors
+ORACLE_C.p272_k_mstosamps_osc := mstosamps_tilde_setup=src/mstosamps.c
+p272_k_mstosamps_osc-libpd p272_k_mstosamps_osc-pdlang: golden/libpd-c/p272_k_mstosamps_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_l_mstosamps_noise := descriptors
+ORACLE_C.p272_l_mstosamps_noise := mstosamps_tilde_setup=src/mstosamps.c
+p272_l_mstosamps_noise-libpd p272_l_mstosamps_noise-pdlang: golden/libpd-c/p272_l_mstosamps_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_m_mstosamps_stopped_source := descriptors
+ORACLE_C.p272_m_mstosamps_stopped_source := mstosamps_tilde_setup=src/mstosamps.c
+p272_m_mstosamps_stopped_source-libpd p272_m_mstosamps_stopped_source-pdlang: golden/libpd-c/p272_m_mstosamps_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_n_sampstoms_noise := descriptors
+ORACLE_C.p272_n_sampstoms_noise := sampstoms_tilde_setup=src/sampstoms.c
+p272_n_sampstoms_noise-libpd p272_n_sampstoms_noise-pdlang: golden/libpd-c/p272_n_sampstoms_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_o_sampstoms_osc := descriptors
+ORACLE_C.p272_o_sampstoms_osc := sampstoms_tilde_setup=src/sampstoms.c
+p272_o_sampstoms_osc-libpd p272_o_sampstoms_osc-pdlang: golden/libpd-c/p272_o_sampstoms_osc.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_p_sampstoms_stopped_source := descriptors
+ORACLE_C.p272_p_sampstoms_stopped_source := sampstoms_tilde_setup=src/sampstoms.c
+p272_p_sampstoms_stopped_source-libpd p272_p_sampstoms_stopped_source-pdlang: golden/libpd-c/p272_p_sampstoms_stopped_source.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_q_series_change_overdrive := descriptors
+ORACLE_C.p272_q_series_change_overdrive := change_tilde_setup=src/change.c overdrive_tilde_setup=src/overdrive.c
+p272_q_series_change_overdrive-libpd p272_q_series_change_overdrive-pdlang: golden/libpd-c/p272_q_series_change_overdrive.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_r_series_sampstoms_mstosamps := descriptors
+ORACLE_C.p272_r_series_sampstoms_mstosamps := mstosamps_tilde_setup=src/mstosamps.c sampstoms_tilde_setup=src/sampstoms.c
+p272_r_series_sampstoms_mstosamps-libpd p272_r_series_sampstoms_mstosamps-pdlang: golden/libpd-c/p272_r_series_sampstoms_mstosamps.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p272_zz_four_float_method_classes := descriptors
+ORACLE_C.p272_zz_four_float_method_classes := change_tilde_setup=src/change.c mstosamps_tilde_setup=src/mstosamps.c sampstoms_tilde_setup=src/sampstoms.c overdrive_tilde_setup=src/overdrive.c
+p272_zz_four_float_method_classes-libpd p272_zz_four_float_method_classes-pdlang: golden/libpd-c/p272_zz_four_float_method_classes.out
+	exact $@ $^
+	trace $@ $^
+
 EXT_PATH.p273a01_scale_noarg_floats := descriptors
 ORACLE_C.p273a01_scale_noarg_floats := scale_setup=src/control/scale.c
 p273a01_scale_noarg_floats-libpd p273a01_scale_noarg_floats-pdlang: golden/libpd-c/p273a01_scale_noarg_floats.out
@@ -3516,5 +4355,19 @@ p273a32_scale_exp_near_one-libpd p273a32_scale_exp_near_one-pdlang: golden/libpd
 EXT_PATH.p273a33_scale_classic := descriptors
 ORACLE_C.p273a33_scale_classic := scale_setup=src/control/scale.c
 p273a33_scale_classic-libpd p273a33_scale_classic-pdlang: golden/libpd-c/p273a33_scale_classic.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.pextlib_a_avg_phasor := descriptors
+ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
+EXT_LIB.pextlib_a_avg_phasor := 1
+pextlib_a_avg_phasor-libpd pextlib_a_avg_phasor-pdlang: golden/libpd-c/pextlib_a_avg_phasor.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.pextlib_b_avg_noise := descriptors
+ORACLE_C.pextlib_b_avg_noise := avg_tilde_setup=src/avg.c
+EXT_LIB.pextlib_b_avg_noise := 1
+pextlib_b_avg_noise-libpd pextlib_b_avg_noise-pdlang: golden/libpd-c/pextlib_b_avg_noise.out
 	exact $@ $^
 	trace $@ $^
