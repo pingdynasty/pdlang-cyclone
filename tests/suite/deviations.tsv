@@ -1,1 +1,13 @@
-# The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format): none, every check is exact.
+# The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format), written by scripts/gen_suite.py: the `_refused_` rows and TRACE_EXCEPT's; every other check is exact.
+p253_c_atodb_const-libpd	trace-except	a float into the main signal inlet of a class with no float method: vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal (the same audio here)	scripts/gen_suite.py FLOAT_POST
+p253_c_atodb_const-pdlang	trace-except	a float into the main signal inlet of a class with no float method: vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal (the same audio here)	scripts/gen_suite.py FLOAT_POST
+p253_q_refused_delta-libpd	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p253_q_refused_delta-pdlang	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p253_r_refused_phasewrap-libpd	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p253_r_refused_phasewrap-pdlang	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p257_p_refused_zerox_set-libpd	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p257_p_refused_zerox_set-pdlang	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p262_zn_refused_onepole_clear-libpd	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p262_zn_refused_onepole_clear-pdlang	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p262_zo_refused_triangle_lo-libpd	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p262_zo_refused_triangle_lo-pdlang	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
