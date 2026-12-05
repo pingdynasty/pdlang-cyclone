@@ -17,10 +17,10 @@ the object pdlang writes is linked with this library and pdlang's shim library.
 | `src/` | The vendored C: `src/<class>.c` (signal classes), `src/control/<class>.c` (control classes), `src/shared/` (cyclone's shared headers). Verbatim copies; never edit them. |
 | `descriptors/` | `<class>.desc` for each class: what pdlang knows of a class (its lets, methods, sizes, heap). Written by `make descriptors`, committed. |
 | `PROVENANCE`, `licenses/` | One line per vendored file (path, upstream path, commit, sha256, licence), and cyclone's licence. |
-| `tests/signal/` | Probe patches pdlang's `extsig` check runs: each compiled with the library's classes, against the same C run under the shim. |
-| `tests/pd/<row>/`, `tests/baselines/` | Probe rows pdlang's `externals-pd` check runs against vanilla Pd (libpd) running the real external, and the dB each row holds per pd mode. pdlang's `harness/testdata/externals-pd/gen_probes.py` at pdlang 5d3e0f96 wrote the rows (`git show 5d3e0f96:harness/testdata/externals-pd/gen_probes.py`) and its `ci/run.sh` describes each prefix (the `externals-pd` comment); `p273a33_scale_classic` is written by hand (`scale`'s `classic` message, now an ordinary method call). |
-| `tests/suite/` | The `tests/pd` rows as a family of pdlang's compliance suite, written by `scripts/gen_suite.py` (never edited by hand): `cases/cyclone.mk` (each row's `-libpd` and `-pdlang` rows, `exact` and `trace` against the golden vanilla Pd renders with the row's classes' C linked in, its `ORACLE_C` argument), `patches/cyclone/` (a link to each row's `.pd` and its host events in the suite's form) and an empty `deviations.tsv`. `make suite` runs them. |
-| `tests/lib/` | Patches pdlang's `cyclone-ext` leg links with this library and pdlang's shim alone and renders natively and on wasm32 (bit for bit equal), and links for the Cortex-M4 (the `avg~` one). |
+| `tests/signal/` | Probe patches of the classes' signal lets, each wired from ordinary sources into a `dac~` (a `_refused_` one sends a method call pdlang does not lower); rows of `tests/suite/`. |
+| `tests/pd/<row>/` | Probe rows of the classes' control and signal behaviour, each with its host events (`<row>.events.txt`) when it has any; rows of `tests/suite/`. pdlang's `harness/testdata/externals-pd/gen_probes.py` at pdlang 5d3e0f96 wrote the rows (`git show 5d3e0f96:harness/testdata/externals-pd/gen_probes.py`) and its `ci/run.sh` at that commit describes each prefix (the `externals-pd` comment); `p273a33_scale_classic` is written by hand (`scale`'s `classic` message, now an ordinary method call). |
+| `tests/suite/` | The `tests/pd`, `tests/signal` and `tests/lib` patches as a family of pdlang's compliance suite, written by `scripts/gen_suite.py` (never edited by hand): `cases/cyclone.mk` (each row's `-libpd` and `-pdlang` rows, `exact` and `trace` against the golden vanilla Pd renders with the row's classes' C linked in, its `ORACLE_C` argument; a `_refused_` probe's `refused`; a `tests/lib` patch's `EXT_LIB` rows), `patches/cyclone/` (a link to each row's `.pd` and its host events in the suite's form) and `deviations.tsv` (each check below exact, with its reason). The script names the patches it leaves out and why, and fails when a class it should test is in no row. `make suite` runs them. |
+| `tests/lib/` | Patches whose `-pdlang` rows also derive pdlang's C externals library rows: linked with a library of their classes and pdlang's shim alone, rendered natively and on wasm32 (bit for bit equal), and linked for the Cortex-M4. |
 | `census/`, `docs/EXTERNALS.md` | The census of the library (`census/ext_census.py`: which classes pdlang's shim admits and why, its committed table under `census/testdata/`, its self-test `census/test_ext_census.py`) and the document it writes; `census/test_classes.py` runs each described class through pdlang's shim against values its own source defines. |
 | `Makefile`, `scripts/` | The targets below; `scripts/check-provenance.sh` is `make check-provenance`; `scripts/gen_suite.py` writes `tests/suite/` (`make check-suite` holds it to the script); `scripts/import-from-pdlang.sh` records how the copied files came out of pdlang. |
 | `LICENSE` | GPL-3.0-or-later, the licence of this repository's own files (the Makefile, the scripts, the manifest, the tests, this README). |
@@ -66,7 +66,7 @@ they may write. They write nothing else, so this repository may be mounted read-
 | `make check-provenance` | Every file of `src/` and `licenses/` has its `PROVENANCE` line, sha256 and licence. Needs no `PDLANG`. |
 | `make check-census` | `docs/EXTERNALS.md` against the census table (`ext_census.py doc --check`) and the census's self-test. |
 | `make check-classes` | Each described class through pdlang's shim (`census/test_classes.py`). |
-| `make check-suite` | `tests/suite/` against what `scripts/gen_suite.py` writes from `tests/pd/` and the manifest. Needs no `PDLANG`. |
+| `make check-suite` | `tests/suite/` against what `scripts/gen_suite.py` writes from `tests/pd/`, `tests/signal/`, `tests/lib/` and the manifest, every class pdlang lowers in a row, and the script's self-test of that rule. Needs no `PDLANG`. |
 | `make suite BIN=<compiler>` | The `tests/suite/` rows through pdlang's compliance suite (its `tests/README.md`, "Running another repository's rows"), `BIN` the pdlang compiler they build with; `GOLDEN_CACHE`, `ROWS` and `-j` as that suite takes them. |
 | `make check` | All of them, `lib` for the three targets. |
 
@@ -100,13 +100,12 @@ PDLANG_CYCLONE_SRC="$(realpath ../pdlang-cyclone)" bash ci/gate.sh cyclone-ext
 ```
 
 It fails when the mount is missing or its files make another tree than the pin; otherwise it runs
-`make check`, the `tests/signal` probes through extsig's check (each audible and at least 120 dB against the
-shim-hosted external) and the `tests/pd` rows through externals-pd's check (each audible, at least 90 dB
-against libpd running the real external, a line-exact print trace, and not below the dB its baseline
-holds), in pdlang's `libpd` and `pdlang` modes, every compile with `--ext-path=descriptors` and every
-external's C taken from `src/`, then the `tests/lib` patches linked with this library and the shim alone (native
-and wasm32 bit for bit, the `avg~` patch linked for thumbv7em). A change here therefore moves pdlang's pin in
-the same change.
+`make check`, checks that the classes fit the pools of pdlang's arm shim (`tests/arm-pools-known.txt`), and
+runs `make suite`: every row of `tests/suite/` in pdlang's `libpd` and `pdlang` modes, exact in audio and print
+trace against vanilla Pd running the real external (the `_refused_` probes refused, the deviations in
+`tests/suite/deviations.tsv`), every compile with `--ext-path=descriptors` and every external's C taken from
+`src/`; the `tests/lib` patches also linked with a library of their classes and the shim alone, natively and on
+wasm32 bit for bit, and for thumbv7em. A change here therefore moves pdlang's pin in the same change.
 
 ## Copying this repository for another library
 
@@ -119,7 +118,8 @@ Nothing in the Makefile or `scripts/check-provenance.sh` names cyclone. For anot
    class (pdlang's `docs/DESIGN-externals.md` says which classes the shim can host and what a descriptor
    holds; `ext_descgen.py` refuses a class that calls what the shim does not define, naming the call).
 4. `make descriptors`, read each descriptor, commit them; then `make check`.
-5. Add test rows under `tests/signal` and `tests/pd` (pdlang's probe rules: its `AGENTS.md`), and a leg like
+5. Add test patches under `tests/signal`, `tests/pd` and `tests/lib` (pdlang's probe rules: its `AGENTS.md`), run
+   `scripts/gen_suite.py` (its family name and the rows it holds out are its constants), and a leg like
    `cyclone-ext` with a pin in pdlang.
 
 Replace this README's text with the new library's; `scripts/import-from-pdlang.sh` belongs to this
