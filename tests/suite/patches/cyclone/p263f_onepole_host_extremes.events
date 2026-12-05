@@ -1,0 +1,6 @@
+0 float cut 0
+4096 float cut 30
+10240 float cut 100000
+17920 float cut -50
+25600 float cut 1000
+40960 float cut 20

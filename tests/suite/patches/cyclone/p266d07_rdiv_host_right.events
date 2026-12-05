@@ -1,0 +1,6 @@
+512 float cin 0.5
+2048 float cin -0.5
+6144 float cin 1.5
+12800 float cin 3
+17920 float cin -2
+30720 float cin 0
