@@ -12,7 +12,7 @@
 #   make lib TARGET=native|wasm32|arm PDLANG=<pdlang> O=<dir>
 #                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no shim)
 #   make check-provenance                                 every file of src/ and licenses/ has its PROVENANCE line and sha256
-#   make check-suite                                      tests/suite/ is what scripts/gen_suite.py writes
+#   make check-suite                                      tests/suite/ is what scripts/gen_suite.py writes (and its self-test)
 #   make check PDLANG=<pdlang> O=<dir>                    all of them, `lib` for the three targets
 #   make suite PDLANG=<pdlang> BIN=<compiler> O=<dir> [GOLDEN_CACHE=<dir>] [ROWS=<patterns>] [-j N]
 #                                                         tests/suite/'s rows through pdlang's compliance suite
@@ -86,10 +86,12 @@ check-classes: need-pdlang need-o
 	  || { grep -v '^PASS' "$(O)/classes.log"; exit 1; }
 	@echo "check-classes: PASS ($$(grep -c '^PASS' "$(O)/classes.log") cases of the classes through the shim)"
 
-# tests/suite/: the tests/pd rows as a family of pdlang's compliance suite, written by scripts/gen_suite.py (run it again
-# after a change to tests/pd/ or manifest.txt, and commit its output); check-suite holds the files to the script's
+# tests/suite/: the tests/pd, tests/signal and tests/lib patches as a family of pdlang's compliance suite, written by
+# scripts/gen_suite.py (run it again after a change to those folders or manifest.txt, and commit its output);
+# check-suite holds the files to the script's, every lowered class to a row, and runs the script's self-test of that rule
 check-suite:
 	@$(PYTHON) -I scripts/gen_suite.py --check
+	@$(PYTHON) -I scripts/gen_suite.py --self-test
 
 # the rows of tests/suite/ run by pdlang's suite (pdlang's tests/README.md "Running another repository's rows"): BIN
 # the pdlang compiler, the suite's locations pointing into this repository; GOLDEN_CACHE and ROWS as pdlang's suite
