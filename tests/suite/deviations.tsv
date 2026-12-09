@@ -1,3 +1,1 @@
-# The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format), written by scripts/gen_suite.py: the `_refused_` rows and TRACE_EXCEPT's; every other check is exact.
-p253_c_atodb_const-libpd	trace-except	a float into the main signal inlet of a class with no float method: vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal (the same audio here)	pdlang docs/DESIGN-compat.md float-main-inlet
-p253_c_atodb_const-pdlang	trace-except	a float into the main signal inlet of a class with no float method: vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal (the same audio here)	pdlang docs/DESIGN-compat.md float-main-inlet
+# The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format), written by scripts/gen_suite.py: the `_refused_` rows; every other check is exact.
