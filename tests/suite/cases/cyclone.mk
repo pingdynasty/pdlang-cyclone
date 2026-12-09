@@ -90,14 +90,6 @@ p253_p_wrap_delta-libpd p253_p_wrap_delta-pdlang: golden/libpd-c/p253_p_wrap_del
 	exact $@ $^
 	trace $@ $^
 
-EXT_PATH.p253_q_refused_delta := descriptors
-p253_q_refused_delta-libpd p253_q_refused_delta-pdlang:
-	refused $@ $^ "methods of C externals are not lowered yet"
-
-EXT_PATH.p253_r_refused_phasewrap := descriptors
-p253_r_refused_phasewrap-libpd p253_r_refused_phasewrap-pdlang:
-	refused $@ $^ "methods of C externals are not lowered yet"
-
 EXT_PATH.p254a_atodb_positive := descriptors
 ORACLE_C.p254a_atodb_positive := atodb_tilde_setup=src/atodb.c
 p254a_atodb_positive-libpd p254a_atodb_positive-pdlang: golden/libpd-c/p254a_atodb_positive.out
@@ -692,10 +684,6 @@ p257_o_all18_classes-libpd p257_o_all18_classes-pdlang: golden/libpd-c/p257_o_al
 	exact $@ $^
 	trace $@ $^
 
-EXT_PATH.p257_p_refused_zerox_set := descriptors
-p257_p_refused_zerox_set-libpd p257_p_refused_zerox_set-pdlang:
-	refused $@ $^ "methods of C externals are not lowered yet"
-
 EXT_PATH.p258a_osc_noarg_marker := descriptors
 ORACLE_C.p258a_osc_noarg_marker := zerox_tilde_setup=src/zerox.c
 p258a_osc_noarg_marker-libpd p258a_osc_noarg_marker-pdlang: golden/libpd-c/p258a_osc_noarg_marker.out
@@ -1253,14 +1241,6 @@ ORACLE_C.p262_zm_series_round_phaseshift_cross := cross_tilde_setup=src/cross.c 
 p262_zm_series_round_phaseshift_cross-libpd p262_zm_series_round_phaseshift_cross-pdlang: golden/libpd-c/p262_zm_series_round_phaseshift_cross.out
 	exact $@ $^
 	trace $@ $^
-
-EXT_PATH.p262_zn_refused_onepole_clear := descriptors
-p262_zn_refused_onepole_clear-libpd p262_zn_refused_onepole_clear-pdlang:
-	refused $@ $^ "methods of C externals are not lowered yet"
-
-EXT_PATH.p262_zo_refused_triangle_lo := descriptors
-p262_zo_refused_triangle_lo-libpd p262_zo_refused_triangle_lo-pdlang:
-	refused $@ $^ "methods of C externals are not lowered yet"
 
 EXT_PATH.p262_zz_all29_classes := descriptors
 ORACLE_C.p262_zz_all29_classes := avg_tilde_setup=src/avg.c peakamp_tilde_setup=src/peakamp.c phasewrap_tilde_setup=src/phasewrap.c atodb_tilde_setup=src/atodb.c dbtoa_tilde_setup=src/dbtoa.c delta_tilde_setup=src/delta.c trunc_tilde_setup=src/trunc.c zerox_tilde_setup=src/zerox.c rdiv_tilde_setup=src/rdiv.c maximum_tilde_setup=src/maximum.c minimum_tilde_setup=src/minimum.c Pow_tilde_setup=src/pow.c downsamp_tilde_setup=src/downsamp.c rminus_tilde_setup=src/rminus.c modulo_tilde_setup=src/modulo.c degrade_tilde_setup=src/degrade.c thresh_tilde_setup=src/thresh.c Clip_tilde_setup=src/clip.c cross_tilde_setup=src/cross.c deltaclip_tilde_setup=src/deltaclip.c lores_tilde_setup=src/lores.c onepole_tilde_setup=src/onepole.c phaseshift_tilde_setup=src/phaseshift.c reson_tilde_setup=src/reson.c round_tilde_setup=src/round.c scale_tilde_setup=src/scale.c svf_tilde_setup=src/svf.c trapezoid_tilde_setup=src/trapezoid.c triangle_tilde_setup=src/triangle.c
@@ -4355,6 +4335,36 @@ p273a32_scale_exp_near_one-libpd p273a32_scale_exp_near_one-pdlang: golden/libpd
 EXT_PATH.p273a33_scale_classic := descriptors
 ORACLE_C.p273a33_scale_classic := scale_setup=src/control/scale.c
 p273a33_scale_classic-libpd p273a33_scale_classic-pdlang: golden/libpd-c/p273a33_scale_classic.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p274_a_delta_bang := descriptors
+ORACLE_C.p274_a_delta_bang := delta_tilde_setup=src/delta.c
+p274_a_delta_bang-libpd p274_a_delta_bang-pdlang: golden/libpd-c/p274_a_delta_bang.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p274_b_phasewrap_set := descriptors
+ORACLE_C.p274_b_phasewrap_set := phasewrap_tilde_setup=src/phasewrap.c
+p274_b_phasewrap_set-libpd p274_b_phasewrap_set-pdlang: golden/libpd-c/p274_b_phasewrap_set.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p274_c_zerox_set := descriptors
+ORACLE_C.p274_c_zerox_set := zerox_tilde_setup=src/zerox.c
+p274_c_zerox_set-libpd p274_c_zerox_set-pdlang: golden/libpd-c/p274_c_zerox_set.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p274_d_onepole_clear := descriptors
+ORACLE_C.p274_d_onepole_clear := onepole_tilde_setup=src/onepole.c
+p274_d_onepole_clear-libpd p274_d_onepole_clear-pdlang: golden/libpd-c/p274_d_onepole_clear.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p274_e_triangle_lo := descriptors
+ORACLE_C.p274_e_triangle_lo := triangle_tilde_setup=src/triangle.c
+p274_e_triangle_lo-libpd p274_e_triangle_lo-pdlang: golden/libpd-c/p274_e_triangle_lo.out
 	exact $@ $^
 	trace $@ $^
 

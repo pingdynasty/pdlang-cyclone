@@ -5,8 +5,9 @@
 and manifest.txt into tests/suite/. A row is named by its patch's file name; three kinds of patch:
 
 - tests/pd/<row>/<row>.pd, with its host events tests/pd/<row>/<row>.events.txt when it has any;
-- tests/signal/<row>.pd, each the classes' signal lets wired from ordinary sources into a dac~ (a patch whose name
-  holds `_refused_` sends a message that is not a float into a class's inlet: a method call pdlang does not lower);
+- tests/signal/<row>.pd, each the classes' signal lets wired from ordinary sources into a dac~, and messages into
+  them: a float is an inlet's constant signal, another message into the main inlet a method call (a patch whose name
+  holds `_refused_` sends a message pdlang does not lower into a class's inlet);
 - tests/lib/<row>.pd, a patch the suite also builds linked with the classes' library alone (below).
 
 What it writes:
@@ -54,9 +55,11 @@ HOST = 512
 OBJ = re.compile(r"^#X obj -?[0-9]+ -?[0-9]+ ([^ ;]+)", re.M)
 # the kinds of class pdlang lowers (manifest.txt: `described` classes are described only)
 LOWERED = ("signal", "mixed", "control")
-# a `_refused_` patch's refusal: pdlang's text for a message that is not a float into a C external's inlet
+# a `_refused_` patch's refusal: the words every pdlang refusal of a message into a C external ends with (a symbol
+# argument, a message that is not a float into a signal inlet past the first, ...); a method call into a class's main
+# inlet is lowered
 REFUSED = "_refused_"
-REFUSAL = "methods of C externals are not lowered yet"
+REFUSAL = "is not lowered in libpd / pdlang mode"
 # A float message into the main signal inlet of a class with no float method (cyclone's atodb~, dbtoa~, delta~):
 # vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0, while pdlang takes the float as a
 # constant signal (pdlang's known deviation `float-main-inlet`, its docs/DESIGN-compat.md). TRACE_EXCEPT: rows whose audio is the same either way (atodb~ of 0 and of nothing), judged `exact`
