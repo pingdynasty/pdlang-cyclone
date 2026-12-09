@@ -17,7 +17,7 @@ the object pdlang writes is linked with this library and pdlang's shim library.
 | `src/` | The vendored C: `src/<class>.c` (signal classes), `src/control/<class>.c` (control classes), `src/shared/` (cyclone's shared headers). Verbatim copies; never edit them. |
 | `descriptors/` | `<class>.desc` for each class: what pdlang knows of a class (its lets, methods, sizes, heap). Written by `make descriptors`, committed. |
 | `PROVENANCE`, `licenses/` | One line per vendored file (path, upstream path, commit, sha256, licence), and cyclone's licence. |
-| `tests/signal/` | Probe patches of the classes' signal lets, each wired from ordinary sources into a `dac~` (a `_refused_` one sends a method call pdlang does not lower); rows of `tests/suite/`. |
+| `tests/signal/` | Probe patches of the classes' signal lets, each wired from ordinary sources into a `dac~`, and of the method calls into them (`p274`: `set`, `clear`, `lo` calls, and a bang or `set` into a class with no method for it, Pd's `no method` post); a `_refused_` one sends a message pdlang does not lower; rows of `tests/suite/`. |
 | `tests/pd/<row>/` | Probe rows of the classes' control and signal behaviour, each with its host events (`<row>.events.txt`) when it has any; rows of `tests/suite/`. pdlang's `harness/testdata/externals-pd/gen_probes.py` at pdlang 5d3e0f96 wrote the rows (`git show 5d3e0f96:harness/testdata/externals-pd/gen_probes.py`) and its `ci/run.sh` at that commit describes each prefix (the `externals-pd` comment); `p273a33_scale_classic` is written by hand (`scale`'s `classic` message, now an ordinary method call). |
 | `tests/suite/` | The `tests/pd`, `tests/signal` and `tests/lib` patches as a family of pdlang's compliance suite, written by `scripts/gen_suite.py` (never edited by hand): `cases/cyclone.mk` (each row's `-libpd` and `-pdlang` rows, `exact` and `trace` against the golden vanilla Pd renders with the row's classes' C linked in, its `ORACLE_C` argument; a `_refused_` probe's `refused`; a `tests/lib` patch's `EXT_LIB` rows), `patches/cyclone/` (a link to each row's `.pd` and its host events in the suite's form) and `deviations.tsv` (each check below exact, with its reason). The script names the patches it leaves out and why, and fails when a class it should test is in no row. `make suite` runs them. |
 | `tests/lib/` | Patches whose `-pdlang` rows also derive pdlang's C externals library rows: linked with a library of their classes and pdlang's shim alone, rendered natively and on wasm32 (bit for bit equal), and linked for the Cortex-M4. |
@@ -102,7 +102,7 @@ PDLANG_CYCLONE_SRC="$(realpath ../pdlang-cyclone)" bash ci/gate.sh cyclone-ext
 It fails when the mount is missing or its files make another tree than the pin; otherwise it runs
 `make check`, checks that the classes fit the pools of pdlang's arm shim (`tests/arm-pools-known.txt`), and
 runs `make suite`: every row of `tests/suite/` in pdlang's `libpd` and `pdlang` modes, exact in audio and print
-trace against vanilla Pd running the real external (the `_refused_` probes refused, the deviations in
+trace against vanilla Pd running the real external (a `_refused_` probe refused, the deviations in
 `tests/suite/deviations.tsv`), every compile with `--ext-path=descriptors` and every external's C taken from
 `src/`; the `tests/lib` patches also linked with a library of their classes and the shim alone, natively and on
 wasm32 bit for bit, and for thumbv7em. A change here therefore moves pdlang's pin in the same change.
