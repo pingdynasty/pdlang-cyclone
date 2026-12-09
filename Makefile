@@ -103,5 +103,7 @@ suite: need-pdlang need-o
 	$(MAKE) -C "$(PDLANG)/tests" validate check $(SUITE_LOCATIONS) PDLANG="$(BIN)" BUILD="$(O)/suite/build" \
 	  GOLDEN="$(O)/suite/golden" $(if $(GOLDEN_CACHE),GOLDEN_CACHE="$(GOLDEN_CACHE)") $(if $(ROWS),ROWS='$(ROWS)')
 
-check: check-provenance check-suite check-descriptors check-lets check-census check-classes lib-all
+# check-census and check-classes run where their scripts are: a library without a census of its own has neither
+check: check-provenance check-suite check-descriptors check-lets $(if $(wildcard census/ext_census.py),check-census) \
+  $(if $(wildcard census/test_classes.py),check-classes) lib-all
 	@echo "check: PASS"
