@@ -1,8 +1,6 @@
 # The repository's test patches (tests/pd, tests/signal, tests/lib) as a family of pdlang's compliance suite,
 # written by scripts/gen_suite.py from them and manifest.txt (do not edit; run the script again). `make suite`
 # runs them (README.md).
-#
-# Left out (a float into the main signal inlet of a class with no float method: vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal, which changes their audio): p253_f_dbtoa_const, p253_i_delta_const.
 
 ORACLE_INC.cyclone := src/shared
 
@@ -22,7 +20,7 @@ EXT_PATH.p253_c_atodb_const := descriptors
 ORACLE_C.p253_c_atodb_const := atodb_tilde_setup=src/atodb.c
 p253_c_atodb_const-libpd p253_c_atodb_const-pdlang: golden/libpd-c/p253_c_atodb_const.out
 	exact $@ $^
-	trace-except $@ $^ "no method for 'float'"
+	trace $@ $^
 
 EXT_PATH.p253_d_dbtoa_ramp := descriptors
 ORACLE_C.p253_d_dbtoa_ramp := dbtoa_tilde_setup=src/dbtoa.c
@@ -36,6 +34,12 @@ p253_e_dbtoa_osc-libpd p253_e_dbtoa_osc-pdlang: golden/libpd-c/p253_e_dbtoa_osc.
 	exact $@ $^
 	trace $@ $^
 
+EXT_PATH.p253_f_dbtoa_const := descriptors
+ORACLE_C.p253_f_dbtoa_const := dbtoa_tilde_setup=src/dbtoa.c
+p253_f_dbtoa_const-libpd p253_f_dbtoa_const-pdlang: golden/libpd-c/p253_f_dbtoa_const.out
+	exact $@ $^
+	trace $@ $^
+
 EXT_PATH.p253_g_delta_phasor := descriptors
 ORACLE_C.p253_g_delta_phasor := delta_tilde_setup=src/delta.c
 p253_g_delta_phasor-libpd p253_g_delta_phasor-pdlang: golden/libpd-c/p253_g_delta_phasor.out
@@ -45,6 +49,12 @@ p253_g_delta_phasor-libpd p253_g_delta_phasor-pdlang: golden/libpd-c/p253_g_delt
 EXT_PATH.p253_h_delta_noise := descriptors
 ORACLE_C.p253_h_delta_noise := delta_tilde_setup=src/delta.c
 p253_h_delta_noise-libpd p253_h_delta_noise-pdlang: golden/libpd-c/p253_h_delta_noise.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p253_i_delta_const := descriptors
+ORACLE_C.p253_i_delta_const := delta_tilde_setup=src/delta.c
+p253_i_delta_const-libpd p253_i_delta_const-pdlang: golden/libpd-c/p253_i_delta_const.out
 	exact $@ $^
 	trace $@ $^
 
@@ -4365,6 +4375,24 @@ p274_d_onepole_clear-libpd p274_d_onepole_clear-pdlang: golden/libpd-c/p274_d_on
 EXT_PATH.p274_e_triangle_lo := descriptors
 ORACLE_C.p274_e_triangle_lo := triangle_tilde_setup=src/triangle.c
 p274_e_triangle_lo-libpd p274_e_triangle_lo-pdlang: golden/libpd-c/p274_e_triangle_lo.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p275_a_trunc_metro_float := descriptors
+ORACLE_C.p275_a_trunc_metro_float := trunc_tilde_setup=src/trunc.c
+p275_a_trunc_metro_float-libpd p275_a_trunc_metro_float-pdlang: golden/libpd-c/p275_a_trunc_metro_float.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p275_b_avg_float_then_bang := descriptors
+ORACLE_C.p275_b_avg_float_then_bang := avg_tilde_setup=src/avg.c
+p275_b_avg_float_then_bang-libpd p275_b_avg_float_then_bang-pdlang: golden/libpd-c/p275_b_avg_float_then_bang.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p275_c_maximum_float_main := descriptors
+ORACLE_C.p275_c_maximum_float_main := maximum_tilde_setup=src/maximum.c
+p275_c_maximum_float_main-libpd p275_c_maximum_float_main-pdlang: golden/libpd-c/p275_c_maximum_float_main.out
 	exact $@ $^
 	trace $@ $^
 

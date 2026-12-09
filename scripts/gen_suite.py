@@ -6,7 +6,8 @@ and manifest.txt into tests/suite/. A row is named by its patch's file name; thr
 
 - tests/pd/<row>/<row>.pd, with its host events tests/pd/<row>/<row>.events.txt when it has any;
 - tests/signal/<row>.pd, each the classes' signal lets wired from ordinary sources into a dac~, and messages into
-  them: a float is an inlet's constant signal, another message into the main inlet a method call (a patch whose name
+  them: a float is an inlet's constant signal (a main inlet that a `signal` method declares has none: there a float is
+  Pd's `no method for 'float'` post), another message into the main inlet a method call (a patch whose name
   holds `_refused_` sends a message pdlang does not lower into a class's inlet);
 - tests/lib/<row>.pd, a patch the suite also builds linked with the classes' library alone (below).
 
@@ -26,8 +27,7 @@ What it writes:
   tests/pd row with events, <row>.events, its host events (plibpd's `send <name> 0 [<value>]` lines between
   `process 512` blocks) in the suite's form (pdlang's tests/events.h): `<frame> float <name> <value>` or
   `<frame> bang <name>`, the frame 512 times the blocks before it.
-- tests/suite/deviations.tsv: a `refused` line for each row of a `_refused_` patch and a `trace-except` line for each
-  row of TRACE_EXCEPT (below); every other check is exact. The patches of HELD_OUT have no row.
+- tests/suite/deviations.tsv: a `refused` line for each row of a `_refused_` patch; every other check is exact.
 
 Every class the manifest gives the kind `signal`, `mixed` or `control` (a class pdlang lowers) must be created by at
 least one row that is not a `_refused_` one; the script stops naming each class no row creates. `--self-test` checks
@@ -60,16 +60,6 @@ LOWERED = ("signal", "mixed", "control")
 # inlet is lowered
 REFUSED = "_refused_"
 REFUSAL = "is not lowered in libpd / pdlang mode"
-# A float message into the main signal inlet of a class with no float method (cyclone's atodb~, dbtoa~, delta~):
-# vanilla Pd posts `<class>: no method for 'float'` and the inlet stays at 0, while pdlang takes the float as a
-# constant signal (pdlang's known deviation `float-main-inlet`, its docs/DESIGN-compat.md). TRACE_EXCEPT: rows whose audio is the same either way (atodb~ of 0 and of nothing), judged `exact`
-# and `trace-except` that post, with a deviations line. HELD_OUT: rows whose audio differs too, left out of the
-# family (named in its row file) until pdlang gives Pd's behaviour.
-FLOAT_POST = "no method for 'float'"
-FLOAT_REASON = ("a float into the main signal inlet of a class with no float method: vanilla Pd posts "
-                "`<class>: no method for 'float'` and the inlet stays at 0; pdlang takes it as a constant signal")
-TRACE_EXCEPT = {"p253_c_atodb_const"}
-HELD_OUT = {"p253_f_dbtoa_const", "p253_i_delta_const"}
 
 
 def manifest():
@@ -117,10 +107,7 @@ def rows():
     twice = sorted({r for r in names if names.count(r) > 1})
     if twice:
         sys.exit(f"gen_suite: rows of one name in two folders: {', '.join(twice)}")
-    stale = sorted((HELD_OUT | TRACE_EXCEPT) - set(names))
-    if stale:
-        sys.exit(f"gen_suite: HELD_OUT / TRACE_EXCEPT name no patch: {', '.join(stale)}")
-    return sorted(r for r in found if r[0] not in HELD_OUT)
+    return sorted(found)
 
 
 def uncovered(found, classes):
@@ -144,13 +131,11 @@ def generate():
         "# The repository's test patches (tests/pd, tests/signal, tests/lib) as a family of pdlang's compliance suite,",
         "# written by scripts/gen_suite.py from them and manifest.txt (do not edit; run the script again). `make suite`",
         "# runs them (README.md).",
-        "#",
-        f"# Left out ({FLOAT_REASON}, which changes their audio): {', '.join(sorted(HELD_OUT))}.",
         "",
         f"ORACLE_INC.{FAMILY} := {' '.join(incs)}",
     ]
     dev = ["# The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format), written by "
-           "scripts/gen_suite.py: the `_refused_` rows and TRACE_EXCEPT's; every other check is exact."]
+           "scripts/gen_suite.py: the `_refused_` rows; every other check is exact."]
     for row, kind, path in found:
         text = open(os.path.join(HERE, path)).read()
         used = set(OBJ.findall(text))
@@ -171,13 +156,7 @@ def generate():
                 mk.append(f"EXT_LIB.{row} := 1")
             mk.append(f"{row}-libpd {row}-pdlang: golden/libpd{'-c' if items else ''}/{row}.out")
             mk.append("\texact $@ $^")
-            if row in TRACE_EXCEPT:
-                mk.append(f"\ttrace-except $@ $^ \"{FLOAT_POST}\"")
-                for mode in ("libpd", "pdlang"):
-                    dev.append(f"{row}-{mode}\ttrace-except\t{FLOAT_REASON} (the same audio here)\t"
-                               f"pdlang docs/DESIGN-compat.md float-main-inlet")
-            else:
-                mk.append("\ttrace $@ $^")
+            mk.append("\ttrace $@ $^")
         links[os.path.join(PATCHES, row + ".pd")] = os.path.relpath(path, PATCHES)
         ev = os.path.join(HERE, os.path.dirname(path), row + ".events.txt")
         if kind == "pd" and os.path.isfile(ev):
