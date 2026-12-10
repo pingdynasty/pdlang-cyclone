@@ -1,7 +1,7 @@
 class              maximum~
 setup              maximum_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/maximum.c  sha256 ee935b8cceca441013ef4811a983bb29abd6c47ea0a3a1c306c534318486540e  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             s s
 outlets            s

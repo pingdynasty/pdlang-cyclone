@@ -1,7 +1,7 @@
 class              trapezoid~
 setup              trapezoid_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/trapezoid.c  sha256 a6bf82624b92fe227ec18ce041c033583d5c89107dc0a3768b40225a0ec241b2  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_GIMME
 inlets             s s s
 outlets            s

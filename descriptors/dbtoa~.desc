@@ -1,7 +1,7 @@
 class              dbtoa~
 setup              dbtoa_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/dbtoa.c  sha256 5f3758bb142174522459c885a7cc603a2639ded5d4d99f344700ebabe8f52cd7  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           (none)
 inlets             s
 outlets            s

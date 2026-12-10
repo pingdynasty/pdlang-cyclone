@@ -1,7 +1,7 @@
 class              asinh
 setup              asinh_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/asinh.c  sha256 1a2ee93ac5d97b995179e16ae808338c6be833afdec5d16fd721b07bc4c28d03  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c
 outlets            c:float

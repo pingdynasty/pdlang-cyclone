@@ -1,7 +1,7 @@
 class              mean
 setup              mean_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/mean.c  sha256 1413509eabb22c1b9d8acda76d800b95dfd84af672384345f0ae62d15f0baf60  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           (none)
 inlets             c
 outlets            c:float c:float
