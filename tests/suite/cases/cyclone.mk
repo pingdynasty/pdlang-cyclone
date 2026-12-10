@@ -4396,6 +4396,18 @@ p275_c_maximum_float_main-libpd p275_c_maximum_float_main-pdlang: golden/libpd-c
 	exact $@ $^
 	trace $@ $^
 
+EXT_PATH.p360a_lores_switch := descriptors
+ORACLE_C.p360a_lores_switch := lores_tilde_setup=src/lores.c
+p360a_lores_switch-libpd p360a_lores_switch-pdlang: golden/libpd-c/p360a_lores_switch.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p360b_rampsmooth_switch := descriptors
+ORACLE_C.p360b_rampsmooth_switch := rampsmooth_tilde_setup=src/rampsmooth.c
+p360b_rampsmooth_switch-libpd p360b_rampsmooth_switch-pdlang: golden/libpd-c/p360b_rampsmooth_switch.out
+	exact $@ $^
+	trace $@ $^
+
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
 EXT_LIB.pextlib_a_avg_phasor := 1
