@@ -440,7 +440,7 @@ def diagnostic(cls, outcome, symbol):
     if outcome in CATEGORY_NAMES:
         why = "%s: `%s`" % (outcome, symbol)
     elif outcome == "unlisted Pd API":
-        why = "Pd API outside the runtime set: `%s`" % symbol
+        why = "Pd API outside the externals runtime set: `%s`" % symbol
     elif outcome == "nocompile":
         why = "its source does not compile against m_pd.h"
     elif outcome == "unmapped":
@@ -770,7 +770,7 @@ def render_doc(rows, commit, inventory):
     a("|---|---|---|")
     a("| **admitted** | **%d** (in %d source files) | the runtime set |" % (by_outcome.get("admitted", 0), len(files)))
     descs = {n: d for n, _, d in CATEGORIES}
-    descs["unlisted Pd API"] = "a Pd symbol outside the runtime set"
+    descs["unlisted Pd API"] = "a Pd symbol outside the externals runtime set"
     descs["nocompile"] = "the source does not compile against `m_pd.h`"
     for n in cats:
         a("| refused: %s | %d | %s |" % (n, by_outcome[n], descs[n]))
