@@ -3,14 +3,14 @@
 # pdlang's own tools, so it is copied unchanged into another library's repository.
 #
 # Run it inside pdlang's CI image (ci/container.sh), with PDLANG the pdlang checkout whose tools it uses (the descriptor
-# generator harness/ext_descgen.py, the shim and the library build externals/build.sh) and O a directory it may write;
+# generator harness/ext_descgen.py, the externals runtime and the library build externals/build.sh) and O a directory it may write;
 # it writes nothing else (the repository may be mounted read-only):
 #
 #   make descriptors PDLANG=<pdlang> O=<dir>              the descriptors of manifest.txt's classes into $(O)/descriptors
 #   make check-descriptors PDLANG=<pdlang> O=<dir>        those, byte for byte against descriptors/
 #   make check-lets PDLANG=<pdlang> O=<dir>               each class created in the image's libpd: its lets against its descriptor
 #   make lib TARGET=native|wasm32|arm PDLANG=<pdlang> O=<dir>
-#                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no shim)
+#                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no runtime)
 #   make check-provenance                                 every file of src/ and licenses/ has its PROVENANCE line and sha256
 #   make check-suite                                      tests/suite/ is what scripts/gen_suite.py writes (and its self-test)
 #   make check PDLANG=<pdlang> O=<dir>                    all of them, `lib` for the three targets
@@ -74,8 +74,8 @@ lib-all:
 check-provenance:
 	@sh scripts/check-provenance.sh
 
-# the census of the library (census/ext_census.py: which classes pdlang's shim admits and why, docs/EXTERNALS.md) and the
-# classes run through pdlang's shim against values their own sources define (census/test_classes.py)
+# the census of the library (census/ext_census.py: which classes pdlang's externals runtime admits and why, docs/EXTERNALS.md) and the
+# classes run through pdlang's externals runtime against values their own sources define (census/test_classes.py)
 check-census: need-pdlang need-o
 	PDLANG="$(PDLANG)" $(PYTHON) -I census/ext_census.py doc --check > "$(O)/census-doc.log" 2>&1 || { cat "$(O)/census-doc.log"; exit 1; }
 	PDLANG="$(PDLANG)" $(PYTHON) census/test_ext_census.py > "$(O)/census.log" 2>&1 || { grep -v '^PASS' "$(O)/census.log"; exit 1; }
@@ -84,7 +84,7 @@ check-census: need-pdlang need-o
 check-classes: need-pdlang need-o
 	PDLANG="$(PDLANG)" SCRATCH_DIR="$(O)/scratch" $(PYTHON) census/test_classes.py > "$(O)/classes.log" 2>&1 \
 	  || { grep -v '^PASS' "$(O)/classes.log"; exit 1; }
-	@echo "check-classes: PASS ($$(grep -c '^PASS' "$(O)/classes.log") cases of the classes through the shim)"
+	@echo "check-classes: PASS ($$(grep -c '^PASS' "$(O)/classes.log") cases of the classes through the runtime)"
 
 # tests/suite/: the tests/pd, tests/signal and tests/lib patches as a family of pdlang's compliance suite, written by
 # scripts/gen_suite.py (run it again after a change to those folders or manifest.txt, and commit its output);

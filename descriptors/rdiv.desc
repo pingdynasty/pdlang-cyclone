@@ -1,7 +1,7 @@
 class              rdiv
 setup              rdiv_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/rdiv.c  sha256 4cde80824dfce0900b0226cc40d83ea131b125e7f60b1edb48500e7d5b13e9ef  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c c:float
 outlets            c:float

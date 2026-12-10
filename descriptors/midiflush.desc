@@ -1,7 +1,7 @@
 class              midiflush
 setup              midiflush_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/midiflush.c  sha256 16898d3c8b8a1cf1070c9552fd37962ff89682620a8d9351f74951f0244b14cb  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           (none)
 inlets             c
 outlets            c:float

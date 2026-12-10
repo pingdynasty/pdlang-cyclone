@@ -1,7 +1,7 @@
 class              overdrive~
 setup              overdrive_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/overdrive.c  sha256 06392015c0a243f2f6c0e40261a3914d8ba9b1e00774e0fa640a7ab8b895dbdf  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             s s
 outlets            s

@@ -1,4 +1,4 @@
-/* Refused, unlisted Pd API: a Pd function in no refusal category and outside the shim set. */
+/* Refused, unlisted Pd API: a Pd function in no refusal category and outside the externals runtime set. */
 #include "m_pd.h"
 
 static void fx_unlisted_bang(t_object *x) { post("%d", sys_getversion()); }

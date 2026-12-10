@@ -71,7 +71,7 @@ DIAG = {
     "fx_text": "cyclone `fx_text`: not admitted (text / binbuf: `binbuf_free`); see docs/EXTERNALS.md",
     "fx_stdio": "cyclone `fx_stdio`: not admitted (stdio / os: `fprintf`); see docs/EXTERNALS.md",
     "fx_heap": "cyclone `fx_heap`: not admitted (heap: `free`); see docs/EXTERNALS.md",
-    "fx_unlisted": "cyclone `fx_unlisted`: not admitted (Pd API outside the shim set: `sys_getversion`); see docs/EXTERNALS.md",
+    "fx_unlisted": "cyclone `fx_unlisted`: not admitted (Pd API outside the externals runtime set: `sys_getversion`); see docs/EXTERNALS.md",
     "fx_nocompile": "cyclone `fx_nocompile`: not admitted (its source does not compile against m_pd.h); see docs/EXTERNALS.md",
     "fx_unmapped": "cyclone `fx_unmapped`: not admitted (no source file defines it); see docs/EXTERNALS.md",
     "fx_ghost~": "cyclone `fx_ghost~`: not admitted (no source file defines it); see docs/EXTERNALS.md",

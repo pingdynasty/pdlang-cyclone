@@ -1,7 +1,7 @@
 class              mstosamps~
 setup              mstosamps_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/mstosamps.c  sha256 37505095a10294eb404ce9e7a29dc26202466207760e31fa5b7d737eea3256ad  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           (none)
 inlets             s
 outlets            s c:float

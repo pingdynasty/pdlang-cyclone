@@ -1,7 +1,7 @@
 class              count~
 setup              count_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/count.c  sha256 76948ab18920d832867bfd3e40322d67127b9c0a418e11483a95133f9a1d7343  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_GIMME
 inlets             s c:ft1
 outlets            s

@@ -1,7 +1,7 @@
 class              cartopol
 setup              cartopol_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/cartopol.c  sha256 b77d37d6fc294d31deda16aed22789a0f75f5d893a11810f6b5a575e6de8c897  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           (none)
 inlets             c c:float
 outlets            c:float c:float

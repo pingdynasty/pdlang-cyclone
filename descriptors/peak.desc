@@ -1,7 +1,7 @@
 class              peak
 setup              peak_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/peak.c  sha256 37fc69d9a7c58d6e25427589ce6522edb9df46a9ad43027eed3038db225428cc  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_GIMME
 inlets             c c:ft1
 outlets            c:float c:float c:float
