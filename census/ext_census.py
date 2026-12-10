@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Census of a Pd external library for the externals shim: which of its classes the shim set admits, which it refuses,
+"""Census of a Pd external library for the externals runtime: which of its classes the externals runtime set admits, which it refuses,
 and why. The selection rule (docs/DESIGN-externals.md section 1.8, docs/EXTERNALS.md):
 
 1. Population: the compiled classes of the library that the inventory records as unknown to pdlang.
 2. Each class's source file, plus the library's `shared/` C files it links, is compiled against Pd's own `m_pd.h` with the
    host `cc`; `nm -u` lists the Pd API and the libc / libm symbols the object needs (`coverage`).
 3. A class is admitted when none of its undefined symbols is in a refusal category (CATEGORIES) and every Pd API symbol is
-   in the shim set (SHIM); otherwise it is refused, with the first matching category and symbol as its cause (`rule`).
+   in the runtime set (EXTRT); otherwise it is refused, with the first matching category and symbol as its cause (`rule`).
 
 The real census runs on the host (it needs Pd's source tree and the library checkout, which the CI image does not mount):
 
@@ -41,8 +41,8 @@ DOC = os.path.join(ROOT, "docs", "EXTERNALS.md")
 LIBRARY = "cyclone"
 RESULT_HEADER = ["class", "source file", "outcome", "first cause symbol", "kind"]
 
-# The Pd API the shim implements (real behaviour or a stub); every other Pd-declared symbol is a refusal cause.
-SHIM = set("""class_new gensym pd_new pd_free outlet_new outlet_free outlet_float outlet_bang outlet_list outlet_symbol
+# The Pd API the runtime implements (real behaviour or a stub); every other Pd-declared symbol is a refusal cause.
+EXTRT = set("""class_new gensym pd_new pd_free outlet_new outlet_free outlet_float outlet_bang outlet_list outlet_symbol
 outlet_anything inlet_new floatinlet_new symbolinlet_new signalinlet_new inlet_free class_addmethod class_doaddfloat
 class_addbang class_addlist class_addanything class_addsymbol class_domainsignalin nullfn getbytes getzbytes freebytes
 resizebytes atom_getfloat atom_getfloatarg atom_getsymbol atom_getsymbolarg atom_getint atom_getintarg pd_error post bug
@@ -50,11 +50,11 @@ pd_float pd_bang pd_symbol pd_list pd_anything dsp_add dsp_add_zero sys_getsr sy
 clock_delay clock_unset clock_getlogicaltime clock_gettimesince signal_setmultiout startpost endpost ilog2
 class_sethelpsymbol class_setsavefn class_setpropertiesfn class_getname canvas_getcurrent canvas_update_dsp canvas_dirty
 outlet_getsymbol s_float s_signal s_ s_list s_bang s_anything s_symbol pd_maininstance""".split())
-# Shim functions that only accept the call (the others do the work).
+# Runtime functions that only accept the call (the others do the work).
 STUBS = {"class_sethelpsymbol", "class_setsavefn", "class_setpropertiesfn", "canvas_getcurrent", "canvas_update_dsp",
          "canvas_dirty", "pd_maininstance"}
 
-# Shim tiers: tier 1 is the API the first five classes need, tier 2 adds the message surface, tier 3 is the whole set.
+# Runtime tiers: tier 1 is the API the first five classes need, tier 2 adds the message surface, tier 3 is the whole set.
 TIER_1 = set("""class_new class_addmethod class_addbang class_addlist class_domainsignalin pd_new gensym nullfn inlet_new
 outlet_new outlet_float dsp_add clock_new clock_free clock_delay sys_getsr signal_setmultiout atom_getfloatarg getbytes
 freebytes resizebytes post s_float s_signal pd_compatibilitylevel""".split())
@@ -78,7 +78,7 @@ NOT_DESCRIBED = [
 SECOND_BATCH = ["mstosamps~", "sampstoms~", "change~", "count~"]
 
 # The third batch: the same order. Every class of it builds a second signal-or-float inlet with `inlet_new` and calls `pd_float`
-# on it (`inlet_pd_float`). The shim treats that call as the inlet receiving the float and keeps it, and the descriptor records
+# on it (`inlet_pd_float`). The runtime treats that call as the inlet receiving the float and keeps it, and the descriptor records
 # it as its `inlet_scalars` line.
 THIRD_BATCH = ["rdiv~", "maximum~", "minimum~", "Pow~", "downsamp~", "rminus~", "modulo~", "degrade~", "thresh~", "Clip~"]
 
@@ -128,7 +128,7 @@ LEFT_OUT = [
     ("train~", R_CLOCK),
     ("Line~", R_CLOCK), ("Snapshot~", R_CLOCK), ("curve~", R_CLOCK), ("edge~", R_CLOCK),
     ("framedelta~", R_GROW), ("frameaccum~", R_GROW),
-    ("bitshift~", "its shared `magicbit.h` includes Pd's internal `m_imp.h`, which the shim's headers do not hold, so it does not "
+    ("bitshift~", "its shared `magicbit.h` includes Pd's internal `m_imp.h`, which the runtime's headers do not hold, so it does not "
                   "compile against them"),
 ]
 # The control classes the fifth batch considered and did not describe, each with the reason. The generator can describe all but
@@ -175,10 +175,10 @@ LEFT_OUT_CONTROL_SIXTH = [
 # float fits.
 R_GROW_H = ("its source includes `common/grow.h`, which is not vendored (the library's `grow.c` it belongs to allocates with "
             "`getbytes` and `resizebytes`), so it does not compile against the vendored headers")
-R_SECOND_PD_NEW = ("the shim allows one `pd_new` in a constructor and returns NULL for a second, which the source writes through")
-R_NULL_INLET = ("it makes inlets for proxy objects it owns (`inlet_new(.., &proxy, 0, 0)`), which the shim marks as a refusal "
+R_SECOND_PD_NEW = ("the runtime allows one `pd_new` in a constructor and returns NULL for a second, which the source writes through")
+R_NULL_INLET = ("it makes inlets for proxy objects it owns (`inlet_new(.., &proxy, 0, 0)`), which the runtime marks as a refusal "
                 "(`inlet_new to another object`), and their null selectors make the generator's `describe` dereference a null "
-                "symbol (`externals/shim/pdshim.c`, the inlet's `from`), so the run crashes (exit -11)")
+                "symbol (`externals/extrt/extrt.c`, the inlet's `from`), so the run crashes (exit -11)")
 LEFT_OUT_CONTROL_EIGHTH = [
     ("iter", R_GROW_H),
     ("spray", "its constructor calls `pd_new` twice (`spray.c` lines 90 and 97): %s (`x->x_nouts = nouts`, line 98: exit -11)"
@@ -373,7 +373,7 @@ def read_inventory(path):
 
 def classify(row):
     """(outcome, first cause symbol) of one coverage row: admitted, a category of CATEGORIES, `unlisted Pd API` (a Pd symbol
-    outside SHIM) or `nocompile`."""
+    outside EXTRT) or `nocompile`."""
     status, papi, other = row[3], row[4].split(), row[5].split(" | ")[0].split()
     if status != "ok":
         return "nocompile", ""
@@ -382,7 +382,7 @@ def classify(row):
         hit = [s for s in und if rx.match(s)]
         if hit:
             return name, hit[0]
-    miss = sorted(s for s in papi if s not in SHIM)
+    miss = sorted(s for s in papi if s not in EXTRT)
     if miss:
         return "unlisted Pd API", miss[0]
     return "admitted", ""
@@ -440,7 +440,7 @@ def diagnostic(cls, outcome, symbol):
     if outcome in CATEGORY_NAMES:
         why = "%s: `%s`" % (outcome, symbol)
     elif outcome == "unlisted Pd API":
-        why = "Pd API outside the shim set: `%s`" % symbol
+        why = "Pd API outside the externals runtime set: `%s`" % symbol
     elif outcome == "nocompile":
         why = "its source does not compile against m_pd.h"
     elif outcome == "unmapped":
@@ -498,8 +498,8 @@ def cmd_rule(census, show_list, out):
     p("source files:", len(census.rows), dict(collections.Counter(classify(r)[0] for r in census.rows.values())))
 
 
-def tier_classes(census, shim):
-    """(class, source file) of the unknown classes a shim of the given API names would admit (no refusal category, every Pd
+def tier_classes(census, runtime):
+    """(class, source file) of the unknown classes a runtime of the given API names would admit (no refusal category, every Pd
     API symbol in it)."""
     found = []
     for c in census.unknown:
@@ -512,27 +512,27 @@ def tier_classes(census, shim):
         und = r[4].split() + r[5].split(" | ")[0].split()
         if any(rx.match(s) for _, rx in CAT for s in und):
             continue
-        if all(s in shim for s in r[4].split()):
+        if all(s in runtime for s in r[4].split()):
             found.append((c, k[0]))
     return found
 
 
-def tier_count(census, shim):
-    return len(tier_classes(census, shim))
+def tier_count(census, runtime):
+    return len(tier_classes(census, runtime))
 
 
 def cmd_tiers(census, out, show_list=False):
-    for i, (what, shim) in enumerate([("the first five classes' API", TIER_1), ("+ the message surface", TIER_2),
-                                      ("the shim set SHIM lists", SHIM)], 1):
-        found = tier_classes(census, shim)
-        print("tier %d (%s: %d API names): %d classes" % (i, what, len(shim), len(found)), file=out)
+    for i, (what, runtime) in enumerate([("the first five classes' API", TIER_1), ("+ the message surface", TIER_2),
+                                      ("the runtime set EXTRT lists", EXTRT)], 1):
+        found = tier_classes(census, runtime)
+        print("tier %d (%s: %d API names): %d classes" % (i, what, len(runtime), len(found)), file=out)
         if show_list and i == 1:
             for c, f in sorted(found):
                 print("  %s\t%s" % (c, f), file=out)
 
 
 def cmd_table(census, nm_five, out):
-    """The m_pd.h API calls of the admitted source files and of the five classes the shim was first built for."""
+    """The m_pd.h API calls of the admitted source files and of the five classes the runtime was first built for."""
     adm = {fs[0] for c in census.unknown for fs in [census.file_of(c)] if fs and classify(census.rows[fs[0]])[0] == "admitted"}
     cnt = collections.Counter()
     for k in adm:
@@ -545,9 +545,9 @@ def cmd_table(census, nm_five, out):
             for f in m.group(2).split():
                 f5[f].add(m.group(1))
     print("admitted %s source files:" % LIBRARY, len(adm), file=out)
-    print("%-22s %6s %6s  %s" % ("function", "five", "admit", "shim"), file=out)
+    print("%-22s %6s %6s  %s" % ("function", "five", "admit", "runtime"), file=out)
     for f in sorted(set(cnt) | set(f5), key=lambda f: (-len(f5.get(f, ())), -cnt.get(f, 0), f)):
-        beh = "stub" if f in STUBS else "real" if f in SHIM else "-"
+        beh = "stub" if f in STUBS else "real" if f in EXTRT else "-"
         print("%-22s %6d %6d  %s" % (f, len(f5.get(f, ())), cnt.get(f, 0), beh), file=out)
 
 
@@ -601,7 +601,7 @@ PD_FLOAT_ON_NEW_INLET = re.compile(r"\bpd_float\s*\(\s*\(\s*t_pd\s*\*\s*\)\s*(?:
 def inlet_pd_float(source):
     """True when C `source` calls `pd_float` on an inlet it made with `inlet_new` or `signalinlet_new`: the signal-or-float idiom,
     `x->member = inlet_new(..., &s_signal, &s_signal); pd_float((t_pd *)x->member, f)`, or the call on the new inlet itself,
-    `pd_float((t_pd *)inlet_new(...), f)`. Such a class gives the inlet its first scalar value that way; the shim keeps it and
+    `pd_float((t_pd *)inlet_new(...), f)`. Such a class gives the inlet its first scalar value that way; the runtime keeps it and
     the descriptor's `inlet_scalars` line is derived from it."""
     text = strip_comments(source)
     return PD_FLOAT_ON_NEW_INLET.search(text) is not None or any(
@@ -756,9 +756,9 @@ def render_doc(rows, commit, inventory):
       "compiled with the host `cc` against Pd's `m_pd.h`; `nm -u` lists the Pd API it calls and the libc / libm symbols it needs "
       "(`ext_census.py coverage`).")
     a("3. **Admit or refuse.** A class is **admitted** when none of its undefined symbols is in a refusal category (the table "
-      "below) and every Pd API symbol is in the shim set (%d names, `SHIM` in `census/ext_census.py`). Otherwise it is refused, "
+      "below) and every Pd API symbol is in the runtime set (%d names, `EXTRT` in `census/ext_census.py`). Otherwise it is refused, "
       "with the first matching category (in the order of the table) and the first matching symbol as its cause "
-      "(`ext_census.py rule`)." % len(SHIM))
+      "(`ext_census.py rule`)." % len(EXTRT))
     a("")
     a("Admitted means the class can be described and linked, not that its output has been compared with libpd: that is each "
       "descriptor batch's own probes. The rule is static, so a class the descriptor generator cannot describe later leaves the "
@@ -768,9 +768,9 @@ def render_doc(rows, commit, inventory):
     a("")
     a("| Outcome | Classes | Symbols that cause it |")
     a("|---|---|---|")
-    a("| **admitted** | **%d** (in %d source files) | the shim set |" % (by_outcome.get("admitted", 0), len(files)))
+    a("| **admitted** | **%d** (in %d source files) | the runtime set |" % (by_outcome.get("admitted", 0), len(files)))
     descs = {n: d for n, _, d in CATEGORIES}
-    descs["unlisted Pd API"] = "a Pd symbol outside the shim set"
+    descs["unlisted Pd API"] = "a Pd symbol outside the externals runtime set"
     descs["nocompile"] = "the source does not compile against `m_pd.h`"
     for n in cats:
         a("| refused: %s | %d | %s |" % (n, by_outcome[n], descs[n]))
@@ -787,9 +787,9 @@ def render_doc(rows, commit, inventory):
     a("")
     a("Tier 1 is the admitted classes whose Pd API calls are all among the %d names the first five classes need "
       "(`ext_census.py tiers --list`, which prints it as tier 1): %d classes. A class is **described** when `harness/ext_descgen.py` "
-      "runs its vendored C through the shim and writes `descriptors/<class>.desc`, and its inlet and outlet kinds equal "
+      "runs its vendored C through the runtime and writes `descriptors/<class>.desc`, and its inlet and outlet kinds equal "
       "those of the class created in the image's libpd (`ext_descgen.py --check`). Of the described classes, %s "
-      "lower in libpd and pdlang mode as signal units run by the shim "
+      "lower in libpd and pdlang mode as signal units run by the runtime "
       "(the `signal` and `mixed` kinds of `manifest.txt`), and %s lower as control classes the "
       "run-time queue calls (its `control` kind); the others are not lowered yet."
       % (len(TIER_1), len(TIER1_DESCRIBED) + len(NOT_DESCRIBED), name_list(lowered_unit_classes()),
@@ -842,7 +842,7 @@ def render_doc(rows, commit, inventory):
       "builds a second signal-or-float inlet with `inlet_new` and calls `pd_float` on it for the inlet's first scalar value "
       "(`[maximum~ 5]` compares with 5): the \"`pd_float` on its inlet\" column says so, computed from the vendored source "
       "(`inlet_pd_float`). The descriptor records that value in its `inlet_scalars` line, which `harness/ext_descgen.py` derives "
-      "by running the constructor under the shim with different creation arguments: `<inlet>=arg<i>:<default>` is the inlet "
+      "by running the constructor under the runtime with different creation arguments: `<inlet>=arg<i>:<default>` is the inlet "
       "whose scalar is creation argument `i` (`default` when it is absent), `:min<m>` a lower bound the constructor applies. "
       "The column \"`inlet_scalars`\" shows it; the compiler reads it to give an unconnected inlet that constant signal "
       "(docs/DESIGN-externals.md section 2.5). Of the third batch, %s lower in libpd and pdlang mode." % (
@@ -886,7 +886,7 @@ def render_doc(rows, commit, inventory):
       "input; `poltocar`, `cartopol` and `mean` take none. `acosh`'s `bang` applies its function to the value it stored, where the "
       "other six send the stored value. The right inlet of `rdiv`, `rminus`, `poltocar` and `cartopol` is made with `floatinlet_new`, "
       "which writes a float into the object and calls no method: where the queue lowers the class a float (or a list of one) "
-      "into it is a write through the shim and any other message is dropped, as Pd's `inlet_wrong` does. %s" % (
+      "into it is a write through the runtime and any other message is dropped, as Pd's `inlet_wrong` does. %s" % (
           len(FIFTH_BATCH), "Of the fifth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
           else "None of the fifth batch is lowered yet."))
     a("")
@@ -923,10 +923,10 @@ def render_doc(rows, commit, inventory):
       "`flush` and `midiflush` take none. The two right inlets of `split` and the right inlet of `maximum` and `minimum` are "
       "`floatinlet_new` ones, written as the fifth batch's are, and `split` has no `bang` method, so a `bang` into it posts an "
       "error in Pd and changes nothing. `maximum` and `minimum` take a list of up to 256 floats (a longer one does nothing in "
-      "Pd); the shim's call buffer holds 256 floats, so where the queue lowers them a message of more floats is refused at "
+      "Pd); the runtime's call buffer holds 256 floats, so where the queue lowers them a message of more floats is refused at "
       "build time. The one outlet of `linedrive` sends a list of two floats (`[value delay]`), which its descriptor records as the "
       "outlet type `c:list2`: the number is the list's length, which the generator measures over every message it probes and "
-      "refuses a `list` outlet without one constant length of 1 to 64 atoms for (the shim's outlet hook carries 64); the queue "
+      "refuses a `list` outlet without one constant length of 1 to 64 atoms for (the runtime's outlet hook carries 64); the queue "
       "lowers such an outlet as an arm of that many floats. Every output but `flush`'s and `midiflush`'s thus depends on a creation argument. %s" % (
           len(SIXTH_BATCH), name_list(unbounded) if unbounded else "none of them",
           "Of the sixth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
@@ -951,7 +951,7 @@ def render_doc(rows, commit, inventory):
       "inlet reaches the `list` method as a list of one. The `list` method scales every float of the message and sends the result "
       "from the one untyped outlet (`outlet_new(.., 0)`, which the generator writes `c:anything`) with `outlet_list`, except "
       "that a `bang` before any message sends one float with `outlet_float`; a `bang` after a message scales the last list again. "
-      "It resizes its two one-atom buffers (`t_resizebytes`) on every message, which the shim serves by allocating the new block "
+      "It resizes its two one-atom buffers (`t_resizebytes`) on every message, which the runtime serves by allocating the new block "
       "before it frees the old one, so the descriptor's `heap_msg` is 16 bytes. The outlet sends as many atoms as the list it got, "
       "so its descriptor token is `c:list1` only for what a float, a bang or a list of one sends (the generator measures the "
       "length over the probes whose message carries at most one atom, on an instance that has had no longer one): the queue "
@@ -976,7 +976,7 @@ def render_doc(rows, commit, inventory):
       "which a creation float also gives (with `@hires`, the resolution of the bend). A class that is not described is listed "
       "below with its measured reason: fifteen of the twenty-three stop at the generator's refusal (an include that is not "
       "vendored, a libc symbol outside the allowed set, a list outlet of a varying length, a second `pd_new` or a proxy inlet the "
-      "shim does not model), four (`decode`, `bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and "
+      "runtime does not model), four (`decode`, `bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and "
       "four (`spell`, `uzi`, `borax` and `past`) send `bang` or a count of messages that the descriptor's `sends` line cannot "
       "bound. %s" % (
           len(EIGHTH_BATCH), "Of the eighth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
@@ -1134,7 +1134,7 @@ def parser():
     p.add_argument("libroot")
     p.add_argument("outdir")
     p.add_argument("--libm-ok", action="store_true", help="accepted for the spike's command line; libm symbols are never a refusal")
-    for name, helptext in (("rule", "the admitted / refused counts"), ("tiers", "classes admitted per shim tier"),
+    for name, helptext in (("rule", "the admitted / refused counts"), ("tiers", "classes admitted per runtime tier"),
                            ("table", "Pd API calls of the admitted files"), ("result", "the per-class table")):
         p = sub.add_parser(name, help=helptext)
         p.add_argument("inventory")

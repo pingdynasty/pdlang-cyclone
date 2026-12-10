@@ -1,7 +1,7 @@
 class              acos
 setup              acos_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/acos.c  sha256 3ed9a4d35927c90dcae2c6e6bd3b081131bbf1d54e9dfe45a6d0ae3bd952b1fd  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c
 outlets            c:float

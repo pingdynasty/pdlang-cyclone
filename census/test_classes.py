@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Host test of this library's classes through pdlang's externals shim. Run inside pdlang's CI image, with PDLANG the
-pdlang checkout whose shim, driver and generator it uses (`make check` runs it):
+"""Host test of this library's classes through pdlang's externals runtime. Run inside pdlang's CI image, with PDLANG the
+pdlang checkout whose runtime, driver and generator it uses (`make check` runs it):
 
     PDLANG=<pdlang> SCRATCH_DIR=<dir> python3 census/test_classes.py
 
-Each described class of src/ runs through pdlang's externals/shim/pdshim.c under its harness/ext_descgen_driver.c on an
+Each described class of src/ runs through pdlang's externals/extrt/extrt.c under its harness/ext_descgen_driver.c on an
 input, and its output is compared with a value the class's own source defines; the `sends` the generator measures for a
-control class are the ones its source makes. pdlang's own harness/test_ext_descgen.py tests the shim and the generator on
+control class are the ones its source makes. pdlang's own harness/test_ext_descgen.py tests the runtime and the generator on
 Pd's extra/ classes and synthetic ones. One PASS / FAIL line per case; exit 1 when any case fails."""
 import math
 import os
@@ -38,13 +38,13 @@ def work_dir():
     return d
 
 
-_shim = []
+_extrt = []
 
 
-def shim_obj():
-    if not _shim:
-        _shim.append(g.build_shim(work_dir()))
-    return _shim[0]
+def extrt_obj():
+    if not _extrt:
+        _extrt.append(g.build_extrt(work_dir()))
+    return _extrt[0]
 
 
 def driver(tag, setup, src, flags=()):
@@ -54,10 +54,10 @@ def driver(tag, setup, src, flags=()):
     r = g.sh([g.cc(), "-w", "-I" + g.INCLUDE, "-I" + SHARED] + list(flags) + ["-c", src, "-o", ext])
     assert r.returncode == 0, r.stdout
     drv = os.path.join(w, "t_drv_%s.o" % tag)
-    r = g.sh([g.cc(), "-std=c99", "-O1", "-I" + g.INCLUDE, "-DPDSHIM_DESCRIBE", "-DDRV_SETUPS=X(%s)" % setup, "-c", g.DRIVER, "-o", drv])
+    r = g.sh([g.cc(), "-std=c99", "-O1", "-I" + g.INCLUDE, "-DEXTRT_DESCRIBE", "-DDRV_SETUPS=X(%s)" % setup, "-c", g.DRIVER, "-o", drv])
     assert r.returncode == 0, r.stdout
     exe = os.path.join(w, "t_exe_%s" % tag)
-    r = g.sh([g.cc(), drv, ext, shim_obj(), "-lm", "-o", exe])
+    r = g.sh([g.cc(), drv, ext, extrt_obj(), "-lm", "-o", exe])
     assert r.returncode == 0, r.stdout
     return exe
 
@@ -95,7 +95,7 @@ def test_peakamp():
 
 
 def f32(x):
-    """x rounded to a float, as the shim's t_float holds it."""
+    """x rounded to a float, as the runtime's t_float holds it."""
     return struct.unpack("f", struct.pack("f", x))[0]
 
 
@@ -462,7 +462,7 @@ def same(got, want, tol=1e-6):
         g[0] == w[0] and g[1] == w[1] and close(g[2], w[2], tol) for g, w in zip(got, want))
 
 
-# The fifth batch: control classes. Each is run through the shim under the driver on messages whose results its own source defines
+# The fifth batch: control classes. Each is run through the runtime under the driver on messages whose results its own source defines
 # (the C library function applied in single precision, the arithmetic of the class), and every call's messages are counted.
 UNARY = [("atanh", math.atanh, 0.5, 0.25), ("asinh", math.asinh, 0.5, 1.5), ("acosh", math.acosh, 2.0, 3.0),
          ("acos", math.acos, 0.5, 0.25), ("asin", math.asin, 0.5, 0.25), ("cosh", math.cosh, 0.5, 1.5), ("sinh", math.sinh, 0.5, 1.5)]
@@ -559,7 +559,7 @@ def test_control_descriptors():
           all(most[c] == ec.messages_per_call(ec.read_desc(c)) for c in ec.FIFTH_BATCH), most)
 
 
-# The sixth batch: control classes again. Each is run through the shim under the driver on messages whose results its own source
+# The sixth batch: control classes again. Each is run through the runtime under the driver on messages whose results its own source
 # defines; `SIXTH_CALLS` keeps every call's messages so the descriptor test can compare them with the messages per call the doc states.
 SIXTH_CALLS = {}
 
@@ -673,7 +673,7 @@ def test_control_sixth():
 
 
 def test_control_scale():
-    """The seventh batch: `scale`, run through the shim under the driver. A float or a list message goes out of `outlet_list` (the
+    """The seventh batch: `scale`, run through the runtime under the driver. A float or a list message goes out of `outlet_list` (the
     selector `list`), a bang before any message out of `outlet_float`, and a bang after one re-sends the stored list."""
     ls = lambda *v: [(0, "list", [float(x) for x in v])]
     sixth("scale", ["setup", "new scale 0 10 0 100", "msg 0 0 bang", "msg 0 0 float 5", "msg 0 0 bang", "msg 0 0 float 20", "msg 0 0 list 7",
@@ -712,14 +712,14 @@ def sends_of(name):
     head, rows = g.read_manifest(os.path.join(ROOT, "manifest.txt"))
     m = rows[name]
     meta = dict(library=g.library_line(head["library"], head["commit"], m["up"], m["src"], m["licence"]))
-    text = g.describe_class(name, m["setup"], m["src"], head["include"], m["vectors"], m["heap_msg"], meta, work_dir(), shim_obj())
+    text = g.describe_class(name, m["setup"], m["src"], head["include"], m["vectors"], m["heap_msg"], meta, work_dir(), extrt_obj())
     lines = [ln.split(None, 1)[1].strip() for ln in text.splitlines() if ln.split(None, 1)[0] == "sends"]
     assert len(lines) == 1, text
     return ext_census.parse_sends(lines[0])
 
 
 def test_control_sends():
-    # the most messages one call of each method sends from each outlet, measured on the shim (the source line of each count above one
+    # the most messages one call of each method sends from each outlet, measured on the runtime (the source line of each count above one
     # is in the task report: `outlet_float` calls of `poltocar.c` 25-26 and 30-31, `mean.c` 29-30, `maximum.c` 38-39, 45-46 and 91-92,
     # `peak.c` 22-24 and 31-32, `xnoteout.c` 29-31, `flush.c` 47-48, `midiflush.c` 69-71)
     both = {0: 1, 1: 1}
@@ -827,7 +827,7 @@ def test_control_sends():
 
 
 def test_control_eighth():
-    """The eighth batch: `listfunnel` and `midiformat`, run through the shim under the driver on messages whose results their own
+    """The eighth batch: `listfunnel` and `midiformat`, run through the runtime under the driver on messages whose results their own
     sources define (a symbol is left out: `calls` reads every atom as a float)."""
     ec = ext_census
     pair = lambda i, v: (0, "list", [float(i), float(v)])
@@ -891,7 +891,7 @@ def gen_text(name, rows_args):
 
 
 def main():
-    # pdlang's harness/test_ext_descgen.py runs the shim's and the generator's own cases (the extra/ classes, the synthetic
+    # pdlang's harness/test_ext_descgen.py runs the runtime's and the generator's own cases (the extra/ classes, the synthetic
     # inlet and scalar classes, provenance, regeneration, refusals, the manifest path); this file runs this library's classes
     for t in (test_avg, test_peakamp, test_atodb, test_dbtoa, test_delta, test_phasewrap,
               test_trunc, test_click, test_zerox, test_slide, test_rampsmooth, test_change, test_mstosamps, test_sampstoms,

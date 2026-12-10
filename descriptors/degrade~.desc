@@ -1,7 +1,7 @@
 class              degrade~
 setup              degrade_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/degrade.c  sha256 18beeb5e30059b89156f7126fdd816c7ef40b29d44d79f58a1f9c054a20f1411  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_GIMME
 inlets             s s s
 outlets            s

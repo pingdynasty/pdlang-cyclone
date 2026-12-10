@@ -1,7 +1,7 @@
 class              phasewrap~
 setup              phasewrap_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/phasewrap.c  sha256 0fc3029eed5af6f99b0fa96781bcbbe80164064b9db494bca703046d301fe758  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_GIMME
 inlets             s
 outlets            s

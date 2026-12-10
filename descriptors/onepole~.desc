@@ -1,7 +1,7 @@
 class              onepole~
 setup              onepole_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/onepole.c  sha256 e1ae6cf94aa1f07bd89fc71bf87c1a60731690b883c379f2afede4b166e4f0da  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_GIMME
 inlets             s s
 outlets            s

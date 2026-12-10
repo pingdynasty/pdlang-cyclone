@@ -1,7 +1,7 @@
 class              acosh
 setup              acosh_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/acosh.c  sha256 2f0ddf26a755c78eddfc2f6fda72604e931ee536710bf4a25dfb573fd250852f  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c
 outlets            c:float

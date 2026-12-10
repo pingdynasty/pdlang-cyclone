@@ -1,7 +1,7 @@
 class              xnoteout
 setup              xnoteout_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/xnoteout.c  sha256 bb7be166cdf3a8c251f3b06bbc6def212ddf2ae5c19151b6bfdfb8f71ba26e5a  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c c:float c:float c:float
 outlets            c:float

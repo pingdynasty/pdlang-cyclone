@@ -1,7 +1,7 @@
 class              lores~
 setup              lores_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/lores.c  sha256 e8df62f14c09f736ef02caf30d73aa3332488c7c1eef578dba1457e7469d8d51  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT A_DEFFLOAT
 inlets             s s s
 outlets            s
