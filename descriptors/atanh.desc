@@ -1,7 +1,7 @@
 class              atanh
 setup              atanh_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/atanh.c  sha256 ca9c7f724ceecf108d6d5fa19f5a4b9f80d8303fb41e469b9457df14ae96ddba  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c
 outlets            c:float

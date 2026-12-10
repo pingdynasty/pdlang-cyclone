@@ -1,7 +1,7 @@
 class              rdiv~
 setup              rdiv_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/rdiv.c  sha256 8dcf7f5f95beed21c91799b44020a1f9969536aedd793ba85f5109cf97470823  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             s s
 outlets            s

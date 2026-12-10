@@ -1,7 +1,7 @@
 class              trunc~
 setup              trunc_tilde_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/trunc.c  sha256 526646842e1e728349eb004555ccb81ee5f0201c9249642dc1ccf2575d7c0614  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           (none)
 inlets             s
 outlets            s

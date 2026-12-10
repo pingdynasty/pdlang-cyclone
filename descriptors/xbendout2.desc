@@ -1,7 +1,7 @@
 class              xbendout2
 setup              xbendout2_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/xbendout2.c  sha256 2febbbb32d0aacb6269d6ea2ac9fa871670e36494c319f6ce7d754cf68381805  licence BSD-3
-pd                 0.56-5 f009fd8d  shim 1
+pd                 0.56-5 f009fd8d  extrt 1
 creation           A_DEFFLOAT
 inlets             c c:float c:float
 outlets            c:float
