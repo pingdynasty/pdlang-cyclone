@@ -21,7 +21,8 @@ What it writes:
   manifest's include folders. A row that creates no manifest class has neither argument and is judged against
   libpd's own golden, golden/libpd/<row>.out. A `_refused_` row has `EXT_PATH` only and the check `refused` with the refusal's text, no golden. A tests/lib row has
   `EXT_LIB.<row> := 1`: its `-pdlang` row also derives `-extlib` (natively, linked with a library of its `ORACLE_C`
-  classes and pdlang's externals runtime alone), `-extlib-wasm32` (the same on wasm32, bit for bit the native render) and
+  classes alone; a patch object built with `-fextrt=external` also links pdlang's externals runtime,
+  libpdlang_extrt.a), `-extlib-wasm32` (the same on wasm32, bit for bit the native render) and
   `-extlib-thumbv7em` (linked for the Cortex-M4, its header naming each class as loaded from --ext-path).
 - tests/suite/patches/cyclone/<row>.pd: a relative link to the row's patch, which stays where it is, and, for a
   tests/pd row with events, <row>.events, its host events (plibpd's `send <name> 0 [<value>]` lines between
