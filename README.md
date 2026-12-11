@@ -7,7 +7,7 @@ at compile time, a Makefile that regenerates the descriptors and builds the libr
 and the tests pdlang runs them through.
 
 A patch that uses a class of this library is compiled with `--ext-path` pointing at `descriptors/`, and
-the object pdlang writes is linked with this library and pdlang's externals runtime library.
+the object pdlang writes, which carries pdlang's externals runtime, is linked with this library.
 
 ## Layout
 
@@ -20,7 +20,7 @@ the object pdlang writes is linked with this library and pdlang's externals runt
 | `tests/signal/` | Probe patches of the classes' signal lets, each wired from ordinary sources into a `dac~`, and of the method calls into them (`p274`: `set`, `clear`, `lo` calls, and a bang or `set` into a class with no method for it, Pd's `no method` post); a `_refused_` one sends a message pdlang does not lower; rows of `tests/suite/`. |
 | `tests/pd/<row>/` | Probe rows of the classes' control and signal behaviour, each with its host events (`<row>.events.txt`) when it has any; rows of `tests/suite/`. pdlang's `harness/testdata/externals-pd/gen_probes.py` at pdlang 5d3e0f96 wrote the rows (`git show 5d3e0f96:harness/testdata/externals-pd/gen_probes.py`) and its `ci/run.sh` at that commit describes each prefix (the `externals-pd` comment); `p273a33_scale_classic` is written by hand (`scale`'s `classic` message, now an ordinary method call). |
 | `tests/suite/` | The `tests/pd`, `tests/signal` and `tests/lib` patches as a family of pdlang's compliance suite, written by `scripts/gen_suite.py` (never edited by hand): `cases/cyclone.mk` (each row's `-libpd` and `-pdlang` rows, `exact` and `trace` against the golden vanilla Pd renders with the row's classes' C linked in, its `ORACLE_C` argument; a `_refused_` probe's `refused`; a `tests/lib` patch's `EXT_LIB` rows), `patches/cyclone/` (a link to each row's `.pd` and its host events in the suite's form) and `deviations.tsv` (each check below exact, with its reason). The script names the patches it leaves out and why, and fails when a class it should test is in no row. `make suite` runs them. |
-| `tests/lib/` | Patches whose `-pdlang` rows also derive pdlang's C externals library rows: linked with a library of their classes and pdlang's externals runtime alone, rendered natively and on wasm32 (bit for bit equal), and linked for the Cortex-M4. |
+| `tests/lib/` | Patches whose `-pdlang` rows also derive pdlang's C externals library rows: linked with a library of their classes alone (the object carries the runtime), rendered natively and on wasm32 (bit for bit equal), and linked for the Cortex-M4. |
 | `census/`, `docs/EXTERNALS.md` | The census of the library (`census/ext_census.py`: which classes pdlang's externals runtime admits and why, its committed table under `census/testdata/`, its self-test `census/test_ext_census.py`) and the document it writes; `census/test_classes.py` runs each described class through pdlang's externals runtime against values its own source defines. |
 | `Makefile`, `scripts/` | The targets below; `scripts/check-provenance.sh` is `make check-provenance`; `scripts/gen_suite.py` writes `tests/suite/` (`make check-suite` holds it to the script); `scripts/import-from-pdlang.sh` records how the copied files came out of pdlang. |
 | `LICENSE` | GPL-3.0-or-later, the licence of this repository's own files (the Makefile, the scripts, the manifest, the tests, this README). |
@@ -34,18 +34,18 @@ file's licence. The repository's own files are GPL-3.0-or-later (`LICENSE`).
 
 ## Using the library
 
-Build the library and pdlang's externals runtime for your target, compile the patch with this repository's descriptors,
-and link (here natively; `TARGET=wasm32` and `TARGET=arm` build the other two with the flags pdlang's
-`externals/build.sh` uses for them):
+Build the library for your target, compile the patch with this repository's descriptors, and link (here natively;
+`TARGET=wasm32` and `TARGET=arm` build the other two with the flags pdlang's `externals/build.sh` uses for them):
 
 ```sh
 make lib TARGET=native PDLANG=/path/to/pdlang O=/tmp/cyc         # /tmp/cyc/lib/native/libpdlang_cyclone.a
-sh /path/to/pdlang/externals/build.sh native /tmp/extrt --extrt-only   # /tmp/extrt/libpdlang_extrt.a
 pdlang -c --ext-path=descriptors my_patch.pd -o my_patch.o
-cc -o host host.c my_patch.o /tmp/cyc/lib/native/libpdlang_cyclone.a /tmp/extrt/libpdlang_extrt.a -lm
+cc -o host host.c my_patch.o /tmp/cyc/lib/native/libpdlang_cyclone.a -lm
 ```
 
-The library goes before the runtime library: its classes call the runtime's functions. pdlang's
+The object carries pdlang's externals runtime, which the library's classes call: no runtime library is linked. An
+object compiled with `-fextrt=external` imports the runtime instead and also links it, after the library:
+`sh /path/to/pdlang/externals/build.sh native /tmp/extrt --extrt-only` writes `/tmp/extrt/libpdlang_extrt.a`. pdlang's
 `docs/USER-GUIDE.md` ("C externals") describes the host side, and `-emit-header` names the setup
 symbols the object needs. pdlang embeds no cyclone class: without `--ext-path` a cyclone box is an
 unknown class.
@@ -104,7 +104,7 @@ It fails when the mount is missing or its files make another tree than the pin; 
 runs `make suite`: every row of `tests/suite/` in pdlang's `libpd` and `pdlang` modes, exact in audio and print
 trace against vanilla Pd running the real external (a `_refused_` probe refused, the deviations in
 `tests/suite/deviations.tsv`), every compile with `--ext-path=descriptors` and every external's C taken from
-`src/`; the `tests/lib` patches also linked with a library of their classes and the externals runtime alone, natively and on
+`src/`; the `tests/lib` patches also linked with a library of their classes alone, no runtime library, natively and on
 wasm32 bit for bit, and for thumbv7em. A change here therefore moves pdlang's pin in the same change.
 
 ## Copying this repository for another library
