@@ -124,3 +124,7 @@ Nothing in the Makefile or `scripts/check-provenance.sh` names cyclone. For anot
 
 Replace this README's text with the new library's; `scripts/import-from-pdlang.sh` belongs to this
 repository's history only.
+
+---
+
+Written by [ten thousand monkeys](https://tenkm.org).
