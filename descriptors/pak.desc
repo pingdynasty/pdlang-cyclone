@@ -1,0 +1,17 @@
+class              pak
+setup              pak_setup
+library            cyclone 9bc7fd1  cyclone_objects/binaries/control/pak.c  sha256 6166765ac7775d799fe5e0bc3f9eeebd21be94b382d9e9953688f826ae05aa46  licence BSD-3
+pd                 0.56-5 f009fd8d  extrt 1
+creation           A_GIMME
+inlets             c c
+outlets            c:list2
+methods            (none)
+size               80
+heap_ctor          const 160
+heap_msg           0
+clocks             0
+alloc_in_perform   no
+emits_from_perform no
+variadic           table [-] in c c out c:list2 ; [1 2] in c c out c:list2 ; [1 2 3] in c c c out c:list
+proxy_inlets       0=pak-inlet:bang,float,symbol,list,anything,set(g) 1=pak-inlet:bang,float,symbol,list,anything,set(g)
+sends              0:bang=0:1 0:float=0:1 0:symbol=0:1 0:list=0:1 0:anything=0:1 0:set=none 1:bang=0:1 1:float=0:1 1:symbol=0:1 1:list=0:1 1:anything=0:1 1:set=none

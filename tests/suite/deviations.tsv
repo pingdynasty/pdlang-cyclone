@@ -1,1 +1,7 @@
 # The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format), written by scripts/gen_suite.py: the `_refused_` rows; every other check is exact.
+p362g_onebang_refused_right-libpd	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p362g_onebang_refused_right-pdlang	refused	a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C external	pdlang docs/DESIGN-externals.md
+p363b_pak_refused_three_args-libpd	refused	the creation arguments give the class other lets than its descriptor's `inlets` / `outlets` lines (a row of its `variadic` table), which pdlang does not lower	pdlang docs/DESIGN-externals.md
+p363b_pak_refused_three_args-pdlang	refused	the creation arguments give the class other lets than its descriptor's `inlets` / `outlets` lines (a row of its `variadic` table), which pdlang does not lower	pdlang docs/DESIGN-externals.md
+p363c_pak_refused_one_arg-libpd	refused	no row of the class's `variadic` table takes the creation arguments, which pdlang does not lower	pdlang docs/DESIGN-externals.md
+p363c_pak_refused_one_arg-pdlang	refused	no row of the class's `variadic` table takes the creation arguments, which pdlang does not lower	pdlang docs/DESIGN-externals.md

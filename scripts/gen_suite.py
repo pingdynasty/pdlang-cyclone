@@ -61,6 +61,19 @@ LOWERED = ("signal", "mixed", "control")
 # inlet is lowered
 REFUSED = "_refused_"
 REFUSAL = "is not lowered in libpd / pdlang mode"
+REASON = ("a message that is not a float into the class's inlet is a call of its method, which pdlang does not lower for a C "
+          "external")
+# the `_refused_` rows whose refusal is the box's own, not a message's: words of their refusal (no backquote: the shell
+# reads the check's argument in double quotes) and the reason
+OWN_REFUSALS = {
+    "p363b_pak_refused_three_args": (
+        "table): a C external with lets other than its",
+        "the creation arguments give the class other lets than its descriptor's `inlets` / `outlets` lines (a row of its "
+        "`variadic` table), which pdlang does not lower"),
+    "p363c_pak_refused_one_arg": (
+        "creation arguments (1) are not covered by the descriptor of",
+        "no row of the class's `variadic` table takes the creation arguments, which pdlang does not lower"),
+}
 
 
 def manifest():
@@ -145,10 +158,10 @@ def generate():
         if REFUSED in row:
             mk.append(f"EXT_PATH.{row} := {DESCRIPTORS}")
             mk.append(f"{row}-libpd {row}-pdlang:")
-            mk.append(f"\trefused $@ $^ \"{REFUSAL}\"")
+            text, reason = OWN_REFUSALS.get(row, (REFUSAL, REASON))
+            mk.append(f"\trefused $@ $^ \"{text}\"")
             for mode in ("libpd", "pdlang"):
-                dev.append(f"{row}-{mode}\trefused\ta message that is not a float into the class's inlet is a call of "
-                           f"its method, which pdlang does not lower for a C external\tpdlang docs/DESIGN-externals.md")
+                dev.append(f"{row}-{mode}\trefused\t{reason}\tpdlang docs/DESIGN-externals.md")
         else:
             if items:
                 mk.append(f"EXT_PATH.{row} := {DESCRIPTORS}")

@@ -1,0 +1,17 @@
+class              onebang
+setup              onebang_setup
+library            cyclone 9bc7fd1  cyclone_objects/binaries/control/onebang.c  sha256 60aee966d220a5a282fa9df5fb0f4446440276715ba910223b1c9a7171c58ff0  licence BSD-3
+pd                 0.56-5 f009fd8d  extrt 1
+creation           A_DEFFLOAT
+inlets             c c
+outlets            c:bang c:bang
+methods            bang float symbol list anything bang1() stop()
+size               88
+heap_ctor          const 0
+heap_msg           0
+clocks             0
+alloc_in_perform   no
+emits_from_perform no
+variadic           none
+proxy_inlets       1=onebang_proxy:anything
+sends              bang=1:1 float=1:1 symbol=1:1 list=1:1 anything=1:1 bang1=none stop=none 1:anything=none
