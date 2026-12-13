@@ -4408,6 +4408,60 @@ p360b_rampsmooth_switch-libpd p360b_rampsmooth_switch-pdlang: golden/libpd-c/p36
 	exact $@ $^
 	trace $@ $^
 
+EXT_PATH.p362a_pak_floats := descriptors
+ORACLE_C.p362a_pak_floats := pak_setup=src/control/pak.c
+p362a_pak_floats-libpd p362a_pak_floats-pdlang: golden/libpd-c/p362a_pak_floats.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p362b_pak_list := descriptors
+ORACLE_C.p362b_pak_list := pak_setup=src/control/pak.c
+p362b_pak_list-libpd p362b_pak_list-pdlang: golden/libpd-c/p362b_pak_list.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p362c_pak_metro := descriptors
+ORACLE_C.p362c_pak_metro := pak_setup=src/control/pak.c
+p362c_pak_metro-libpd p362c_pak_metro-pdlang: golden/libpd-c/p362c_pak_metro.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p362d_onebang_left := descriptors
+ORACLE_C.p362d_onebang_left := onebang_setup=src/control/onebang.c
+p362d_onebang_left-libpd p362d_onebang_left-pdlang: golden/libpd-c/p362d_onebang_left.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p362e_onebang_open := descriptors
+ORACLE_C.p362e_onebang_open := onebang_setup=src/control/onebang.c
+p362e_onebang_open-libpd p362e_onebang_open-pdlang: golden/libpd-c/p362e_onebang_open.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p362f_onebang_bang1_stop := descriptors
+ORACLE_C.p362f_onebang_bang1_stop := onebang_setup=src/control/onebang.c
+p362f_onebang_bang1_stop-libpd p362f_onebang_bang1_stop-pdlang: golden/libpd-c/p362f_onebang_bang1_stop.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p362g_onebang_refused_right := descriptors
+p362g_onebang_refused_right-libpd p362g_onebang_refused_right-pdlang:
+	refused $@ $^ "is not lowered in libpd / pdlang mode"
+
+EXT_PATH.p363a_pak_two_args := descriptors
+ORACLE_C.p363a_pak_two_args := pak_setup=src/control/pak.c
+p363a_pak_two_args-libpd p363a_pak_two_args-pdlang: golden/libpd-c/p363a_pak_two_args.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p363b_pak_refused_three_args := descriptors
+p363b_pak_refused_three_args-libpd p363b_pak_refused_three_args-pdlang:
+	refused $@ $^ "table): a C external with lets other than its"
+
+EXT_PATH.p363c_pak_refused_one_arg := descriptors
+p363c_pak_refused_one_arg-libpd p363c_pak_refused_one_arg-pdlang:
+	refused $@ $^ "creation arguments (1) are not covered by the descriptor of"
+
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
 EXT_LIB.pextlib_a_avg_phasor := 1
