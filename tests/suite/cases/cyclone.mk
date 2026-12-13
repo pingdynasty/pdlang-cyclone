@@ -4456,11 +4456,11 @@ p363a_pak_two_args-libpd p363a_pak_two_args-pdlang: golden/libpd-c/p363a_pak_two
 
 EXT_PATH.p363b_pak_refused_three_args := descriptors
 p363b_pak_refused_three_args-libpd p363b_pak_refused_three_args-pdlang:
-	refused $@ $^ "is not lowered in libpd / pdlang mode"
+	refused $@ $^ "table): a C external with lets other than its"
 
 EXT_PATH.p363c_pak_refused_one_arg := descriptors
 p363c_pak_refused_one_arg-libpd p363c_pak_refused_one_arg-pdlang:
-	refused $@ $^ "is not lowered in libpd / pdlang mode"
+	refused $@ $^ "creation arguments (1) are not covered by the descriptor of"
 
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
