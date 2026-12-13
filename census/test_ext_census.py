@@ -208,21 +208,22 @@ def committed_part():
     check("tier 1: the two classes only a comment of phasewrap.c names are unmapped, not admitted",
           all(by_class[c][2] == "unmapped" and by_class[c][1] == "" for c in ("_phasewrap1~", "_phasewrap2~")))
     batches = ec.SECOND_BATCH + ec.THIRD_BATCH + ec.FOURTH_BATCH
-    check("described: tier 1's and the second to eighth batches', each once, sorted",
-          ec.DESCRIBED == sorted(ec.TIER1_DESCRIBED + batches + ec.FIFTH_BATCH + ec.SIXTH_BATCH + ec.SEVENTH_BATCH + ec.EIGHTH_BATCH)
+    check("described: tier 1's and the second to ninth batches', each once, sorted",
+          ec.DESCRIBED == sorted(ec.TIER1_DESCRIBED + batches + ec.FIFTH_BATCH + ec.SIXTH_BATCH + ec.SEVENTH_BATCH + ec.EIGHTH_BATCH
+                                 + ec.NINTH_BATCH)
           and len(set(ec.DESCRIBED)) == len(ec.DESCRIBED), ec.DESCRIBED)
     audio = {r[0] for r in rows if r[2] == "admitted" and r[1].startswith("audio/")}
     left = [c for c, _ in ec.LEFT_OUT]
     check("batches: the second to fourth batches and the classes left out are the admitted audio classes outside tier 1, each once",
           sorted(batches + left) == sorted(audio - set(tier1)) and len(set(left)) == len(left),
           sorted(audio - set(tier1) - set(batches + left)) or sorted(set(batches + left) - (audio - set(tier1))))
-    check("described: 68 in all, 28 before the fourth batch (3 of Pd's `extra` library, 11 of tier 1, 4 + 10 of the batches), 13 in "
-          "the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh and 2 in the eighth",
-          len(ec.PD_EXTRA_DESCRIBED) + len(ec.DESCRIBED) == 68 and len(ec.FOURTH_BATCH) == 13 and len(ec.FIFTH_BATCH) == 12
-          and len(ec.SIXTH_BATCH) == 12 and len(ec.SEVENTH_BATCH) == 1 and len(ec.EIGHTH_BATCH) == 2
+    check("described: 70 in all, 28 before the fourth batch (3 of Pd's `extra` library, 11 of tier 1, 4 + 10 of the batches), 13 in "
+          "the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in the eighth and 2 in the ninth",
+          len(ec.PD_EXTRA_DESCRIBED) + len(ec.DESCRIBED) == 70 and len(ec.FOURTH_BATCH) == 13 and len(ec.FIFTH_BATCH) == 12
+          and len(ec.SIXTH_BATCH) == 12 and len(ec.SEVENTH_BATCH) == 1 and len(ec.EIGHTH_BATCH) == 2 and len(ec.NINTH_BATCH) == 2
           and len(ec.PD_EXTRA_DESCRIBED) + len(ec.TIER1_DESCRIBED) + len(ec.SECOND_BATCH) + len(ec.THIRD_BATCH) == 28,
           (len(ec.PD_EXTRA_DESCRIBED), len(ec.DESCRIBED), len(ec.FOURTH_BATCH), len(ec.FIFTH_BATCH), len(ec.SIXTH_BATCH),
-           len(ec.SEVENTH_BATCH), len(ec.EIGHTH_BATCH)))
+           len(ec.SEVENTH_BATCH), len(ec.EIGHTH_BATCH), len(ec.NINTH_BATCH)))
     desc_dir = os.path.join(ROOT, "descriptors")
     check("described: descriptors/ holds one descriptor for each described cyclone class and no other",
           sorted(n[:-len(".desc")] for n in os.listdir(desc_dir)) == sorted(ec.DESCRIBED),
@@ -324,8 +325,23 @@ def committed_part():
           and all(by_class[c][1] == "control/%s.c" % c for c in eighth), eighth + left8)
     check("eighth batch: the classes read, smallest source (in lines) first as the sources were read, and no other",
           eighth == ["listfunnel", "midiformat"]
-          and left8 == ("iter spray decode onebang spell uzi Clip bucket cycle unjoin borax thresh fromsymbol round midiparse past "
-                        "match pak prepend pong funnel substitute counter").split(), left8)
+          and left8 == ("iter spray decode spell uzi Clip bucket cycle unjoin borax thresh fromsymbol round midiparse past "
+                        "match prepend pong funnel substitute counter").split(), left8)
+    ninth = ec.NINTH_BATCH
+    check("ninth batch: `onebang` and `pak`, admitted control classes in no earlier batch or left-out list, each from "
+          "`control/<class>.c`",
+          ninth == ["onebang", "pak"] and not set(ninth) & (earlier | set(eighth + left8))
+          and all(by_class[c][2] == "admitted" and by_class[c][4] == "control" and by_class[c][1] == "control/%s.c" % c
+                  for c in ninth), ninth)
+    ndesc = {c: ec.read_desc(c) for c in ninth}
+    check("ninth batch: group (c), the proxy inlets the sources make (`onebang`'s right one, both of `pak`'s), and one message "
+          "per call",
+          all(ec.batch_group(d) == "c" and d["clocks"] == "0" and d["variadic"] == "none" for d in ndesc.values())
+          and ndesc["onebang"]["inlets"] == "c c" and ndesc["onebang"]["outlets"] == "c:bang c:bang"
+          and ndesc["onebang"]["proxy_inlets"] == "1=onebang_proxy:anything"
+          and ndesc["pak"]["inlets"] == "c c" and ndesc["pak"]["outlets"] == "c:list2" and ndesc["pak"]["methods"] == "(none)"
+          and ndesc["pak"]["proxy_inlets"].split() == ["%d=pak-inlet:bang,float,symbol,list,anything,set(g)" % k for k in (0, 1)]
+          and all(ec.messages_per_call(d) == 1 for d in ndesc.values()), ndesc)
     # every admitted control source file has a class that is described or in a left-out list (the files not read before the eighth
     # batch included): the capitalised aliases (`Decode`, `Uzi`, `Bucket`, `Borax`, `Histo`) and the proxy classes of a file share it
     control_files = {r[1] for r in rows if r[2] == "admitted" and r[1].startswith("control/")}
@@ -423,12 +439,12 @@ def doc_part(tmp):
           and "### Fourth batch" in described)
     every = ec.PD_EXTRA_DESCRIBED + ec.DESCRIBED
     groups = collections.Counter(ec.batch_group(ec.read_desc(c)) for c in every)
-    check("doc: it states the described count (68 = 53 + 12 + 1 + 2) and the count per group, computed from the descriptors",
-          "\n68 classes are described: 3 from Pd's `extra` library (`bob~`, `choice` and `lrshift~`) and 65 from cyclone (11 in tier 1, "
-          "4 in the second batch, 10 in the third, 13 in the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh and 2 in "
-          "the eighth)." in described
+    check("doc: it states the described count (70 = 53 + 12 + 1 + 2 + 2) and the count per group, computed from the descriptors",
+          "\n70 classes are described: 3 from Pd's `extra` library (`bob~`, `choice` and `lrshift~`) and 67 from cyclone (11 in tier 1, "
+          "4 in the second batch, 10 in the third, 13 in the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in "
+          "the eighth and 2 in the ninth)." in described
           and "group (a) %d, group (b) %d, group (c) %d." % (groups["a"], groups["b"], groups["c"]) in described
-          and groups["a"] + groups["b"] + groups["c"] == 68 and (groups["a"], groups["b"], groups["c"]) == (15, 25, 28),
+          and groups["a"] + groups["b"] + groups["c"] == 70 and (groups["a"], groups["b"], groups["c"]) == (15, 25, 30),
           (groups, described.split("classes are described")[0][-4:]))
     check("doc: each fifth-batch class is listed with its lets, methods, creation, size rule, group, messages per call and vendored file",
           all(("| `%s` | `%s` | `%s` | `%s` | `%s` | `%s` | size %s, heap_ctor %s | (c) | %s | `src/control/%s` |" % (
@@ -468,8 +484,8 @@ def doc_part(tmp):
     check("doc: the sentence of lowered classes names every class of PD_LOWERED_CONTROL_EXTERNALS, in its order, and no other",
           "and " + ec.name_list(controls) + " lower as control classes the run-time queue calls" in described
           and len(controls) == len(set(controls)), controls)
-    check("lowered: the lowered classes are the units then the control ones, each once, 33 + 20",
-          lowered == units + controls and len(lowered) == len(set(lowered)) == 53 and len(controls) == 20, lowered)
+    check("lowered: the lowered classes are the units then the control ones, each once, 33 + 22",
+          lowered == units + controls and len(lowered) == len(set(lowered)) == 55 and len(controls) == 22, lowered)
     seventh = ec.SEVENTH_BATCH
     check("doc: the seventh batch is `scale`, an admitted control class whose source is `control/scale.c`, apart from the audio "
           "`scale~` of the fourth batch, and the doc lists it with its lets, methods, creation, size rule, group and messages per call",
@@ -497,6 +513,16 @@ def doc_part(tmp):
           and "Control classes considered for the eighth batch and left out:" in described
           and ("None of the eighth batch is lowered yet." in described) == (not [c for c in lowered if c in ec.EIGHTH_BATCH]),
           [c for c in lowered if c in ec.EIGHTH_BATCH])
+    check("doc: each ninth-batch class is listed with its lets, methods, creation, size rule, group, messages per call and vendored "
+          "file; both lower, `onebang`'s right inlet refused, and neither is a left-out class any more",
+          "### Ninth batch" in described
+          and all(("| `%s` | `%s` | `%s` | `%s` | `%s` | `%s` | size %s, heap_ctor %s | (c) | %s | `src/control/%s` |" % (
+              c, files[c], d["inlets"], d["outlets"], d["methods"], d["creation"], d["size"], d["heap_ctor"],
+              ec.messages_cell(d), os.path.basename(files[c]))) in described for c in ec.NINTH_BATCH for d in [ec.read_desc(c)])
+          and all(c in lowered for c in ec.NINTH_BATCH)
+          and "Both lower in libpd and pdlang mode (`onebang`'s right inlet refused)." in described
+          and not any(("| `%s` | `control/%s.c` | it makes inlets" % (c, c)) in described for c in ec.NINTH_BATCH),
+          [c for c in lowered if c in ec.NINTH_BATCH])
     fifth_low = [c for c in lowered if c in ec.FIFTH_BATCH]
     check("doc: the fifth batch lists the twelve control classes that lower (all of it), and no other",
           "Of the fifth batch, %s lower in libpd and pdlang mode." % ec.name_list(fifth_low) in described
