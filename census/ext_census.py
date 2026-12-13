@@ -165,13 +165,16 @@ LEFT_OUT_CONTROL_SIXTH = [
     ("dbtoa", "its constructor allocates (`getbytes`) and its list method reallocates (`t_resizebytes`) the output list for each "
               "longer input, so the heap it needs depends on the messages; its outlet has no type and sends floats and lists"),
     ("xbendin", "the generator describes it, but its number of outlets depends on the creation float (`variadic table`: two outlets "
-                "for 0, one otherwise), a let shape `control/ext.rs` refuses until the table form exists"),
+                "for 0, one otherwise), a let shape not described here yet (`control/ext.rs` lowers a `variadic table` "
+                "class only at the rows of its `inlets` / `outlets` lines' lets)"),
     ("anal", "its constructor allocates the transition table (`getbytes`, the square of the creation float, so `heap_ctor` depends on "
              "the creation argument) and its outlet sends a three-float list"),
     ("xbendin2", "its number of outlets depends on the creation float (three outlets for 0, two otherwise), a `variadic table` "
-                 "that `control/ext.rs` refuses until the table form exists"),
+                 "not described here yet (`control/ext.rs` lowers such a class only at the rows of its `inlets` / "
+                 "`outlets` lines' lets)"),
     ("xnotein", "the generator describes it, but its number of outlets depends on the creation float (`variadic table`: four outlets "
-                "for 0, three otherwise), a let shape `control/ext.rs` refuses until the table form exists"),
+                "for 0, three otherwise), a let shape not described here yet (`control/ext.rs` lowers a `variadic table` "
+                "class only at the rows of its `inlets` / `outlets` lines' lets)"),
 ]
 # The control classes the eighth batch considered and did not describe, each with the reason (measured by `ext_descgen.py`'s
 # bring-your-own path on the host source, or read in the source), smallest source (in lines) first, the class that has the file's
@@ -179,7 +182,7 @@ LEFT_OUT_CONTROL_SIXTH = [
 # `_funnel_proxy`, `_counter_proxy` and `_substitute_proxy`, are classes of the same files). With the sixth batch's list and the
 # ninth batch this reads every admitted control source file: `census/test_ext_census.py` checks that each file has a described
 # class or a class in one of the left-out lists. A class whose let shape depends on a creation argument is left out as in the sixth batch's
-# list (`variadic table`, a shape `control/ext.rs` refuses), and so is one whose constructor heap no one rule over the creation
+# list (`variadic table`, which `control/ext.rs` lowers only at the rows of the lines' lets), and so is one whose constructor heap no one rule over the creation
 # float fits.
 R_GROW_H = ("its source includes `common/grow.h`, which is not vendored (the library's `grow.c` it belongs to allocates with "
             "`getbytes` and `resizebytes`), so it does not compile against the vendored headers")
@@ -189,7 +192,8 @@ LEFT_OUT_CONTROL_EIGHTH = [
     ("spray", "its constructor calls `pd_new` twice (`spray.c` lines 90 and 97): %s (`x->x_nouts = nouts`, line 98: exit -11)"
      % R_SECOND_PD_NEW),
     ("decode", "its number of outlets is its creation float (one by default, up to 512: `variadic table` over the probed floats "
-               "1, 3 and 5), a let shape `control/ext.rs` refuses until the table form exists"),
+               "1, 3 and 5), a let shape not described here yet (`control/ext.rs` lowers a `variadic table` class only "
+               "at the rows of its `inlets` / `outlets` lines' lets)"),
     ("spell", "it sends one float per character of the number, symbol, selector or list element it spells, padded to its first "
               "creation float, so no bound in a `sends` line holds beyond the probed arguments (the generator measured 5 for "
               "`symbol x` with a minimum size of 5, and 8 for the selector `anything`)"),
@@ -1011,7 +1015,10 @@ def render_doc(rows, commit, inventory):
       "`pak`, the left one too, is a `pak-inlet` proxy: a float or a symbol stores into its atom and a list from its atom on, a "
       "`set` stores without sending, and every other message sends the whole list from the one outlet (`c:list2` with no creation "
       "argument, whose two atoms are then integers: a float is truncated); its constructor allocates the stored and the sent list "
-      "and the proxies (`getbytes`, `heap_ctor`). %s" % (
+      "and the proxies (`getbytes`, `heap_ctor`). `pak` makes one inlet per creation argument (two with none) and sends lists "
+      "of as many atoms, so its descriptor is a `variadic table` of the probed vectors (none, `1 2` and `1 2 3`): pdlang lowers "
+      "an instance whose row has the lets of its `inlets` / `outlets` lines (`[pak]`, `[pak 1 2]`) and refuses any other by "
+      "name (`[pak 1 2 3]`'s three inlets, an argument count no row has). %s" % (
           "Both lower in libpd and pdlang mode (`onebang`'s right inlet refused)." if len(low) == len(NINTH_BATCH)
           else "Of the ninth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
           else "None of the ninth batch is lowered yet."))

@@ -4448,6 +4448,20 @@ EXT_PATH.p362g_onebang_refused_right := descriptors
 p362g_onebang_refused_right-libpd p362g_onebang_refused_right-pdlang:
 	refused $@ $^ "is not lowered in libpd / pdlang mode"
 
+EXT_PATH.p363a_pak_two_args := descriptors
+ORACLE_C.p363a_pak_two_args := pak_setup=src/control/pak.c
+p363a_pak_two_args-libpd p363a_pak_two_args-pdlang: golden/libpd-c/p363a_pak_two_args.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p363b_pak_refused_three_args := descriptors
+p363b_pak_refused_three_args-libpd p363b_pak_refused_three_args-pdlang:
+	refused $@ $^ "is not lowered in libpd / pdlang mode"
+
+EXT_PATH.p363c_pak_refused_one_arg := descriptors
+p363c_pak_refused_one_arg-libpd p363c_pak_refused_one_arg-pdlang:
+	refused $@ $^ "is not lowered in libpd / pdlang mode"
+
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
 EXT_LIB.pextlib_a_avg_phasor := 1
