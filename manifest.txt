@@ -87,3 +87,5 @@ midiflush   | midiflush_setup        | src/control/midiflush.c  | cyclone_object
 scale       | scale_setup            | src/control/scale.c      | cyclone_objects/binaries/control/scale.c      | BSD-3            | control   | 16 | - ; 0 10 0 100 ; 0 1 0 1 2 ; 5 5 0 1 ; 0 1 1 0 0.5
 listfunnel  | listfunnel_setup       | src/control/listfunnel.c | cyclone_objects/binaries/control/listfunnel.c | GPL-2.0-or-later | described | 0  | - ; 3
 midiformat  | midiformat_setup       | src/control/midiformat.c | cyclone_objects/binaries/control/midiformat.c | BSD-3            | described | 0  | - ; 3 ; 3 @hires 1
+onebang     | onebang_setup          | src/control/onebang.c    | cyclone_objects/binaries/control/onebang.c    | BSD-3            | control   | 0  | - ; 1
+pak         | pak_setup              | src/control/pak.c        | cyclone_objects/binaries/control/pak.c        | BSD-3            | control   | 0  | -

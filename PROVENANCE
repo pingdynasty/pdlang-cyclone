@@ -68,3 +68,5 @@ src/control/midiflush.c | cyclone_objects/binaries/control/midiflush.c | 9bc7fd1
 src/control/scale.c | cyclone_objects/binaries/control/scale.c | 9bc7fd1 | 4bb920b690c2e0aea960f394697c243a5c3f5853c7166f31a8882055cc47e4b6 | Standard Improved BSD (licenses/CYCLONE-LICENSE.txt)
 src/control/listfunnel.c | cyclone_objects/binaries/control/listfunnel.c | 9bc7fd1 | d4c61a72775605f5754021397f2a29db1e79955adb09cae4fc5e1993085a5543 | GPL-2.0-or-later (maxlib, Olaf Matthes; notice in the file)
 src/control/midiformat.c | cyclone_objects/binaries/control/midiformat.c | 9bc7fd1 | d5dea488c635288e7a6314c23afc5bb5bf5fc007df84c1d27b99254e22873b96 | Standard Improved BSD (licenses/CYCLONE-LICENSE.txt)
+src/control/onebang.c | cyclone_objects/binaries/control/onebang.c | 9bc7fd1 | 60aee966d220a5a282fa9df5fb0f4446440276715ba910223b1c9a7171c58ff0 | Standard Improved BSD (licenses/CYCLONE-LICENSE.txt)
+src/control/pak.c | cyclone_objects/binaries/control/pak.c | 9bc7fd1 | 6166765ac7775d799fe5e0bc3f9eeebd21be94b382d9e9953688f826ae05aa46 | Standard Improved BSD (licenses/CYCLONE-LICENSE.txt)
