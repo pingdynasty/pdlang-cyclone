@@ -114,8 +114,16 @@ SEVENTH_BATCH = ["scale"]
 # outlet, and an `offset` message; `midiformat` has a `list` method and five inlets of its own (`lst1`, `lst2`, `ft3`, `ft4`,
 # `ft5`) that send a MIDI message of two or three bytes as floats from its one outlet, and a float inlet for the channel.
 EIGHTH_BATCH = ["listfunnel", "midiformat"]
+# The ninth batch: the two control classes the eighth left out for their proxy inlets, described once the runtime forwards an
+# `inlet_new` to an object the instance owns (pdlang's docs/DESIGN-externals.md 2.2, the descriptor's `proxy_inlets`). `onebang`
+# has a `bang` and `float`, `symbol`, `list` and `anything` methods that pass one bang when it is open (from the left outlet,
+# closing it) or else from the right outlet, `bang1` and `stop` (no arguments) that open and close it, and a right inlet whose
+# proxy class has only an `anything` method, which opens it. Every inlet of `pak`, the left one too, is a `pak-inlet` proxy
+# whose `bang`, `float`, `symbol`, `list` and `anything` methods store into the list and send it from the one `list` outlet;
+# with no creation argument its two atoms are integers (a float is truncated).
+NINTH_BATCH = ["onebang", "pak"]
 DESCRIBED = sorted(TIER1_DESCRIBED + SECOND_BATCH + THIRD_BATCH + FOURTH_BATCH + FIFTH_BATCH + SIXTH_BATCH + SEVENTH_BATCH
-                   + EIGHTH_BATCH)
+                   + EIGHTH_BATCH + NINTH_BATCH)
 # The described classes that are Pd's own `extra` library (not cyclone's, so not in the table): the first five classes minus the
 # two cyclone ones among them (`avg~`, `peakamp~`, which TIER1_DESCRIBED lists).
 PD_EXTRA_DESCRIBED = ["bob~", "choice", "lrshift~"]
@@ -167,25 +175,21 @@ LEFT_OUT_CONTROL_SIXTH = [
 ]
 # The control classes the eighth batch considered and did not describe, each with the reason (measured by `ext_descgen.py`'s
 # bring-your-own path on the host source, or read in the source), smallest source (in lines) first, the class that has the file's
-# name (`Clip` for `clip.c`; the capitalised aliases `Decode`, `Uzi`, `Bucket` and `Borax`, and the proxy classes `onebang_proxy`,
-# `pak-inlet`, `_funnel_proxy`, `_counter_proxy` and `_substitute_proxy`, are classes of the same files). With the sixth batch's
-# list this reads every admitted control source file: `census/test_ext_census.py` checks that each file has a described class or a
-# class in one of the left-out lists. A class whose let shape depends on a creation argument is left out as in the sixth batch's
+# name (`Clip` for `clip.c`; the capitalised aliases `Decode`, `Uzi`, `Bucket` and `Borax`, and the proxy classes
+# `_funnel_proxy`, `_counter_proxy` and `_substitute_proxy`, are classes of the same files). With the sixth batch's list and the
+# ninth batch this reads every admitted control source file: `census/test_ext_census.py` checks that each file has a described
+# class or a class in one of the left-out lists. A class whose let shape depends on a creation argument is left out as in the sixth batch's
 # list (`variadic table`, a shape `control/ext.rs` refuses), and so is one whose constructor heap no one rule over the creation
 # float fits.
 R_GROW_H = ("its source includes `common/grow.h`, which is not vendored (the library's `grow.c` it belongs to allocates with "
             "`getbytes` and `resizebytes`), so it does not compile against the vendored headers")
 R_SECOND_PD_NEW = ("the runtime allows one `pd_new` in a constructor and returns NULL for a second, which the source writes through")
-R_NULL_INLET = ("it makes inlets for proxy objects it owns (`inlet_new(.., &proxy, 0, 0)`), which the runtime marks as a refusal "
-                "(`inlet_new to another object`), and their null selectors make the generator's `describe` dereference a null "
-                "symbol (`externals/extrt/extrt.c`, the inlet's `from`), so the run crashes (exit -11)")
 LEFT_OUT_CONTROL_EIGHTH = [
     ("iter", R_GROW_H),
     ("spray", "its constructor calls `pd_new` twice (`spray.c` lines 90 and 97): %s (`x->x_nouts = nouts`, line 98: exit -11)"
      % R_SECOND_PD_NEW),
     ("decode", "its number of outlets is its creation float (one by default, up to 512: `variadic table` over the probed floats "
                "1, 3 and 5), a let shape `control/ext.rs` refuses until the table form exists"),
-    ("onebang", R_NULL_INLET + "; it also has a `symbol` and an `anything` method and two outlets that send `bang`"),
     ("spell", "it sends one float per character of the number, symbol, selector or list element it spells, padded to its first "
               "creation float, so no bound in a `sends` line holds beyond the probed arguments (the generator measured 5 for "
               "`symbol x` with a minimum size of 5, and 8 for the selector `anything`)"),
@@ -213,7 +217,6 @@ LEFT_OUT_CONTROL_EIGHTH = [
     ("past", "its only outlet sends `bang`, as `togedge`'s do, and its constructor allocates for its creation arguments "
              "(`heap_ctor` measured 0 for no argument and 16 for `1 2 3`)"),
     ("match", R_GROW_H),
-    ("pak", R_NULL_INLET),
     ("prepend", R_GROW_H),
     ("pong", "outlet 0 is a list outlet whose length is 0/1/3/9 atoms, not one constant of 1..64 atoms (the generator's refusal)"),
     ("funnel", "its constructor makes its proxy objects with `pd_new` before its own `pd_new` (`funnel.c` lines 289 and 295): "
@@ -798,13 +801,14 @@ def render_doc(rows, commit, inventory):
     every = sorted(PD_EXTRA_DESCRIBED + DESCRIBED)
     groups = collections.Counter(batch_group(read_desc(c)) for c in every)
     a("%d classes are described: %d from Pd's `extra` library (%s) and %d from cyclone (%d in tier 1, %d in the second batch, %d in "
-      "the third, %d in the fourth, %d in the fifth, %d in the sixth, %d in the seventh and %d in the eighth). By `batch_group`, "
+      "the third, %d in the fourth, %d in the fifth, %d in the sixth, %d in the seventh, %d in the eighth and %d in the ninth). "
+      "By `batch_group`, "
       "computed from each descriptor (group (a): every let a signal and no message but `dsp`; group (b): a signal inlet with "
       "control inlets, control outlets or messages; group (c): no signal let, a control class): group (a) %d, group (b) %d, "
       "group (c) %d." % (
           len(every), len(PD_EXTRA_DESCRIBED), name_list(PD_EXTRA_DESCRIBED), len(DESCRIBED), len(TIER1_DESCRIBED),
           len(SECOND_BATCH), len(THIRD_BATCH), len(FOURTH_BATCH), len(FIFTH_BATCH), len(SIXTH_BATCH), len(SEVENTH_BATCH),
-          len(EIGHTH_BATCH), groups["a"], groups["b"], groups["c"]))
+          len(EIGHTH_BATCH), len(NINTH_BATCH), groups["a"], groups["b"], groups["c"]))
     a("")
     a("### Tier 1")
     a("")
@@ -966,7 +970,8 @@ def render_doc(rows, commit, inventory):
     a("### Eighth batch")
     a("")
     a("The control classes of the admitted source files larger than the sixth batch's were all read (`LEFT_OUT_CONTROL_EIGHTH`), so "
-      "with this batch every admitted control source file has a described class or a class in a left-out list. %d are described: "
+      "with this batch and the ninth every admitted control source file has a described class or a class in a left-out list. %d are "
+      "described: "
       "`listfunnel`, which turns a float, a symbol, a list or an `anything` message into two-atom lists `[index value]` from its "
       "one `list` outlet (`outlet_list`, `c:list2`: the index starts at the creation float's offset, `offset` sets it; a list or "
       "an `anything` message sends one list per atom, so those two methods have no bound in the `sends` line), and `midiformat`, "
@@ -974,9 +979,9 @@ def render_doc(rows, commit, inventory):
       "left inlet, polyphonic aftertouch and a controller from a list into the `lst1` and `lst2` inlets, a program change, channel "
       "pressure and a pitch bend from a float into the `ft3`, `ft4` and `ft5` inlets; its last inlet, a float, sets the channel, "
       "which a creation float also gives (with `@hires`, the resolution of the bend). A class that is not described is listed "
-      "below with its measured reason: fifteen of the twenty-three stop at the generator's refusal (an include that is not "
-      "vendored, a libc symbol outside the allowed set, a list outlet of a varying length, a second `pd_new` or a proxy inlet the "
-      "runtime does not model), four (`decode`, `bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and "
+      "below with its measured reason: thirteen of the twenty-one stop at the generator's refusal (an include that is not "
+      "vendored, a libc symbol outside the allowed set, a list outlet of a varying length or a second `pd_new`), four (`decode`, "
+      "`bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and "
       "four (`spell`, `uzi`, `borax` and `past`) send `bang` or a count of messages that the descriptor's `sends` line cannot "
       "bound. %s" % (
           len(EIGHTH_BATCH), "Of the eighth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
@@ -990,6 +995,28 @@ def render_doc(rows, commit, inventory):
     a("|---|---|---|")
     for c, why in LEFT_OUT_CONTROL_EIGHTH:
         a("| `%s` | `%s` | %s |" % (md(c), by_class[c][1], md(why)))
+    a("")
+    descs = {c: read_desc(c) for c in NINTH_BATCH}
+    low = [c for c in lowered_classes() if c in NINTH_BATCH]
+    a("### Ninth batch")
+    a("")
+    a("The two control classes whose inlets are proxy objects the instance owns (`inlet_new(.., &proxy, 0, 0)`), which the runtime "
+      "forwards to the proxy class's methods (pdlang's `docs/DESIGN-externals.md` 2.2; the descriptor's `proxy_inlets` line names "
+      "each proxy inlet's class and methods, and the `sends` line has an `<inlet>:<selector>` entry per proxy method). `onebang` "
+      "passes one bang: a `bang`, a float, a symbol, a list or any other message into its left inlet sends a bang from the left "
+      "outlet when it is open, closing it, and from the right outlet when it is closed; `bang1` opens it and `stop` closes it, and "
+      "a nonzero creation float starts it open. Its right inlet is a proxy whose class has only an `anything` method, which opens "
+      "it: a message into it is a call of `anything` with the message's selector, which the queue does not lower for a C external "
+      "(it carries floats only), so a patch that sends into that inlet is refused at build time, naming the class. Every inlet of "
+      "`pak`, the left one too, is a `pak-inlet` proxy: a float or a symbol stores into its atom and a list from its atom on, a "
+      "`set` stores without sending, and every other message sends the whole list from the one outlet (`c:list2` with no creation "
+      "argument, whose two atoms are then integers: a float is truncated); its constructor allocates the stored and the sent list "
+      "and the proxies (`getbytes`, `heap_ctor`). %s" % (
+          "Both lower in libpd and pdlang mode (`onebang`'s right inlet refused)." if len(low) == len(NINTH_BATCH)
+          else "Of the ninth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
+          else "None of the ninth batch is lowered yet."))
+    a("")
+    control_table(a, NINTH_BATCH, descs, by_class)
     a("")
     a("Considered and left out of the second to fourth batches:")
     a("")
