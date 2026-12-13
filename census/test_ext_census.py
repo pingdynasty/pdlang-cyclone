@@ -334,9 +334,11 @@ def committed_part():
           and all(by_class[c][2] == "admitted" and by_class[c][4] == "control" and by_class[c][1] == "control/%s.c" % c
                   for c in ninth), ninth)
     ndesc = {c: ec.read_desc(c) for c in ninth}
-    check("ninth batch: group (c), the proxy inlets the sources make (`onebang`'s right one, both of `pak`'s), and one message "
-          "per call",
-          all(ec.batch_group(d) == "c" and d["clocks"] == "0" and d["variadic"] == "none" for d in ndesc.values())
+    check("ninth batch: group (c), the proxy inlets the sources make (`onebang`'s right one, both of `pak`'s), one message "
+          "per call, and `pak`'s inlets one per creation argument (two with none: a `variadic table`)",
+          all(ec.batch_group(d) == "c" and d["clocks"] == "0" for d in ndesc.values())
+          and ndesc["onebang"]["variadic"] == "none"
+          and ndesc["pak"]["variadic"] == "table [-] in c c out c:list2 ; [1 2] in c c out c:list2 ; [1 2 3] in c c c out c:list"
           and ndesc["onebang"]["inlets"] == "c c" and ndesc["onebang"]["outlets"] == "c:bang c:bang"
           and ndesc["onebang"]["proxy_inlets"] == "1=onebang_proxy:anything"
           and ndesc["pak"]["inlets"] == "c c" and ndesc["pak"]["outlets"] == "c:list2" and ndesc["pak"]["methods"] == "(none)"
