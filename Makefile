@@ -9,11 +9,14 @@
 #   make descriptors PDLANG=<pdlang> O=<dir>              the descriptors of manifest.txt's classes into $(O)/descriptors
 #   make check-descriptors PDLANG=<pdlang> O=<dir>        those, byte for byte against descriptors/
 #   make check-lets PDLANG=<pdlang> O=<dir>               each class created in the image's libpd: its lets against its descriptor
+#   make check-parse BIN=<compiler> O=<dir>               each descriptor read by the pdlang compiler: a one-box patch of its
+#                                                         class compiled with --ext-path=descriptors, FAIL naming a class
+#                                                         whose descriptor pdlang refuses as malformed
 #   make lib TARGET=native|wasm32|arm PDLANG=<pdlang> O=<dir>
 #                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no runtime)
 #   make check-provenance                                 every file of src/ and licenses/ has its PROVENANCE line and sha256
 #   make check-suite                                      tests/suite/ is what scripts/gen_suite.py writes (and its self-test)
-#   make check PDLANG=<pdlang> O=<dir>                    all of them, `lib` for the three targets
+#   make check PDLANG=<pdlang> BIN=<compiler> O=<dir>     all of them, `lib` for the three targets
 #   make suite PDLANG=<pdlang> BIN=<compiler> O=<dir> [GOLDEN_CACHE=<dir>] [ROWS=<patterns>] [-j N]
 #                                                         tests/suite/'s rows through pdlang's compliance suite
 #
@@ -33,7 +36,7 @@ LIB := $(call manifest_key,lib)
 INCLUDES := $(call manifest_key,include)
 CROSS_CFLAGS := $(call manifest_key,cross-cflags)
 
-.PHONY: descriptors check-descriptors check-lets check-census check-classes lib lib-all check-provenance check-suite suite check need-pdlang need-o
+.PHONY: descriptors check-descriptors check-lets check-census check-classes check-parse lib lib-all check-provenance check-suite suite check need-pdlang need-o need-bin
 
 need-pdlang:
 	@test -n "$(PDLANG)" && test -f "$(PDLANG)/harness/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
@@ -41,6 +44,10 @@ need-pdlang:
 
 need-o:
 	@test -n "$(O)" || { echo "make: set O to the directory the targets write (the repository is read-only)" >&2; exit 2; }
+
+need-bin:
+	@test -n "$(BIN)" && test -x "$(BIN)" \
+	  || { echo "make: set BIN to the pdlang compiler (an executable pdlang), not '$(BIN)'" >&2; exit 2; }
 
 descriptors: need-pdlang need-o
 	rm -rf "$(O)/descriptors"
@@ -58,6 +65,11 @@ check-lets: need-pdlang need-o
 	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/harness/ext_descgen.py" --check --manifest "$(CURDIR)/$(MANIFEST)" \
 	  --desc-dir "$(CURDIR)/descriptors" > "$(O)/check-lets.log" 2>&1 || { cat "$(O)/check-lets.log"; exit 1; }
 	@echo "check-lets: PASS ($$(grep -c ' ok$$' "$(O)/check-lets.log") classes created in libpd with their descriptors' lets)"
+
+# pdlang reads a descriptor only for a class a box names, so the byte-for-byte check above passes a descriptor the
+# generator writes but the compiler refuses; this one compiles each class (scripts/check-parse.sh)
+check-parse: need-bin need-o
+	@sh scripts/check-parse.sh "$(BIN)" "$(CURDIR)/descriptors" "$(O)/check-parse"
 
 # $(O)/lib/$(TARGET)/classes.in: the manifest's `<class>:<source>` items for externals/build.sh --classes
 lib: need-pdlang need-o
@@ -104,6 +116,6 @@ suite: need-pdlang need-o
 	  GOLDEN="$(O)/suite/golden" $(if $(GOLDEN_CACHE),GOLDEN_CACHE="$(GOLDEN_CACHE)") $(if $(ROWS),ROWS='$(ROWS)')
 
 # check-census and check-classes run where their scripts are: a library without a census of its own has neither
-check: check-provenance check-suite check-descriptors check-lets $(if $(wildcard census/ext_census.py),check-census) \
+check: check-provenance check-suite check-descriptors check-lets check-parse $(if $(wildcard census/ext_census.py),check-census) \
   $(if $(wildcard census/test_classes.py),check-classes) lib-all
 	@echo "check: PASS"
