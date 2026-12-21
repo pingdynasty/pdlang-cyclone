@@ -15,10 +15,11 @@
 #                 the generator lets it call the runtime's table calls (`pd_findbyclass`, `garray_getfloatwords`, ...),
 #                 which every other class that names a table stays refused for, and its descriptor has the line
 #                 `tables creation`; pdlang registers each table of the patch such a name reaches and refuses by name a
-#                 name no table has, a table written at run time and a message that renames the table
-#                 (docs/DESIGN-extrt-tables.md in pdlang). Every class here reads channel 1 at creation (`n`, or `0-n`
-#                 when there is none): `index~` hands cybuf.c its single-channel flag, 1, where its channel argument
-#                 was meant to go, so `index~ t 2` reads `t` until a float into its right inlet picks `1-t`
+#                 name no table has, a table written at run time, a message that renames the table and a message
+#                 into a control inlet past the first (docs/DESIGN-extrt-tables.md in pdlang). Every class here reads
+#                 channel 1 at creation (`n`, or `0-n` when there is none): `index~` hands cybuf.c its single-channel
+#                 flag, 1, where its channel argument was meant to go, so `index~ t 2` reads `t` until a float into
+#                 its right inlet, which pdlang refuses, picks `1-t`
 #
 # A class row: the class name; its setup function; its source; the source's path upstream; its licence (the word the
 # descriptor records); the kind (`signal` a unit of pdlang's signal seam, `control` a call target of its run-time queue,
@@ -76,7 +77,7 @@ scale~      | scale_tilde_setup      | src/scale.c              | cyclone_object
 svf~        | svf_tilde_setup        | src/svf.c                | cyclone_objects/binaries/audio/svf.c          | BSD-3            | signal    | 0  | - ; 100 0.5 ; 1000
 trapezoid~  | trapezoid_tilde_setup  | src/trapezoid.c          | cyclone_objects/binaries/audio/trapezoid.c    | BSD-3            | signal    | 0  | - ; 0.2 0.8
 triangle~   | triangle_tilde_setup   | src/triangle.c           | cyclone_objects/binaries/audio/triangle.c     | BSD-3            | signal    | 0  | - ; 0.5
-index~      | index_tilde_setup      | src/index.c              | cyclone_objects/binaries/audio/index.c        | BSD-3            | described | 0  | -
+index~      | index_tilde_setup      | src/index.c              | cyclone_objects/binaries/audio/index.c        | BSD-3            | signal    | 0  | -
 lookup~     | lookup_tilde_setup     | src/lookup.c             | cyclone_objects/binaries/audio/lookup.c       | BSD-3            | signal    | 0  | -
 buffir~     | buffir_tilde_setup     | src/buffir.c             | cyclone_objects/binaries/audio/buffir.c       | BSD-3            | signal    | 0  | -
 wave~       | wave_tilde_setup       | src/wave.c               | cyclone_objects/binaries/audio/wave.c         | BSD-3            | signal    | 0  | - ; t 0 ; t 0 7 ; t 0 7 2
