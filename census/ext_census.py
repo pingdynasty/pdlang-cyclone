@@ -122,8 +122,18 @@ EIGHTH_BATCH = ["listfunnel", "midiformat"]
 # whose `bang`, `float`, `symbol`, `list` and `anything` methods store into the list and send it from the one `list` outlet;
 # with no creation argument its two atoms are integers (a float is truncated).
 NINTH_BATCH = ["onebang", "pak"]
+# The tenth batch: the table readers, admitted with the table calls of TABLE_CALLS (the manifest's `tables` lines). `index~`,
+# `lookup~`, `buffir~` and `wave~` find their table through the shared `cybuf.c`, `cycle~` by its own calls; `index~` is described
+# only (INDEX_DESCRIBED_WHY).
+TENTH_BATCH = ["index~", "lookup~", "buffir~", "wave~", "cycle~"]
+INDEX_DESCRIBED_WHY = (
+    "a float into its right inlet (`ft1`) picks channel `<k>` of its table, `<k-1>-<name>`, at run time: pdlang builds it on the "
+    "run-time queue and the instance reads a table the module did not register, nothing where Pd reads the channel's table; the "
+    "compiler change that refuses a message into a control inlet past the first of a `tables` class is not made yet. Its creation "
+    "float is no table channel: the constructor hands `cybuf.c` its single-channel flag, 1, where the channel was meant to go, so "
+    "`index~ t 2` reads `t` (or `0-t`), as every class here does")
 DESCRIBED = sorted(TIER1_DESCRIBED + SECOND_BATCH + THIRD_BATCH + FOURTH_BATCH + FIFTH_BATCH + SIXTH_BATCH + SEVENTH_BATCH
-                   + EIGHTH_BATCH + NINTH_BATCH)
+                   + EIGHTH_BATCH + NINTH_BATCH + TENTH_BATCH)
 # The described classes that are Pd's own `extra` library (not cyclone's, so not in the table): the first five classes minus the
 # two cyclone ones among them (`avg~`, `peakamp~`, which TIER1_DESCRIBED lists).
 PD_EXTRA_DESCRIBED = ["bob~", "choice", "lrshift~"]
@@ -253,6 +263,12 @@ CATEGORIES = [
      "`stderr`, `fprintf`, `time`, `rand`, `sys_getrealtime`"),
     ("heap", r"^(malloc|calloc|realloc|free)$", "`malloc`, `calloc`, `realloc`, `free`"),
 ]
+# The symbols a class of the manifest's `tables` lines may need beyond the runtime set: the table lookup the runtime serves over
+# the patch's tables (`pd_findbyclass` of `garray_class`, `garray_getfloatwords`; `garray_usedindsp` and `garray_redraw` do
+# nothing), and the `fprintf` to `stderr` of the shared cybuf.c's `cybuf_bug`, a consistency report of a table it found and then
+# missed, which a table that is never resized does not reach.
+TABLE_CALLS = frozenset(["pd_findbyclass", "garray_class", "garray_getfloatwords", "garray_usedindsp", "garray_redraw",
+                         "fprintf", "stderr"])
 CAT = [(n, re.compile(rx)) for n, rx, _ in CATEGORIES]
 CATEGORY_NAMES = [n for n, _, _ in CATEGORIES]
 OUTLET_CALLS = ("outlet_float", "outlet_bang", "outlet_list", "outlet_symbol", "outlet_anything", "pd_float")
@@ -378,18 +394,24 @@ def read_inventory(path):
     return classes
 
 
-def classify(row):
+def table_classes():
+    """The classes of manifest.txt's `tables` lines: the table readers pdlang builds over a table of the patch."""
+    with open(MANIFEST_TXT, encoding="utf-8") as f:
+        return [ln.split()[1] for ln in f if ln.split()[:1] == ["tables"] and len(ln.split()) > 1]
+
+
+def classify(row, allowed=frozenset()):
     """(outcome, first cause symbol) of one coverage row: admitted, a category of CATEGORIES, `unlisted Pd API` (a Pd symbol
-    outside EXTRT) or `nocompile`."""
+    outside EXTRT) or `nocompile`; the symbols of `allowed` (TABLE_CALLS for a class of `table_classes`) cause nothing."""
     status, papi, other = row[3], row[4].split(), row[5].split(" | ")[0].split()
     if status != "ok":
         return "nocompile", ""
-    und = papi + other
+    und = [s for s in papi + other if s not in allowed]
     for name, rx in CAT:
         hit = [s for s in und if rx.match(s)]
         if hit:
             return name, hit[0]
-    miss = sorted(s for s in papi if s not in EXTRT)
+    miss = sorted(s for s in papi if s not in EXTRT and s not in allowed)
     if miss:
         return "unlisted Pd API", miss[0]
     return "admitted", ""
@@ -435,7 +457,7 @@ class Census:
                 out.append((c, "", "unmapped", "", ""))
                 continue
             row = self.rows[fs[0]]
-            outcome, sym = classify(row)
+            outcome, sym = classify(row, TABLE_CALLS if c in table_classes() else frozenset())
             out.append((c, fs[0], outcome, sym, kind_of(row) if outcome == "admitted" else ""))
         return out
 
@@ -480,7 +502,7 @@ def cmd_rule(census, show_list, out):
             missing.append(c)
             continue
         row = census.rows[fs[0]]
-        why, _ = classify(row)
+        why, _ = classify(row, TABLE_CALLS if c in table_classes() else frozenset())
         tally[why] += 1
         detail[why].append((c, fs[0]))
         if why == "admitted":
@@ -765,7 +787,8 @@ def render_doc(rows, commit, inventory):
     a("3. **Admit or refuse.** A class is **admitted** when none of its undefined symbols is in a refusal category (the table "
       "below) and every Pd API symbol is in the runtime set (%d names, `EXTRT` in `census/ext_census.py`). Otherwise it is refused, "
       "with the first matching category (in the order of the table) and the first matching symbol as its cause "
-      "(`ext_census.py rule`)." % len(EXTRT))
+      "(`ext_census.py rule`). A class `manifest.txt` lists under `tables` may also call the table calls of `TABLE_CALLS` "
+      "(the tenth batch)." % len(EXTRT))
     a("")
     a("Admitted means the class can be described and linked, not that its output has been compared with libpd: that is each "
       "descriptor batch's own probes. The rule is static, so a class the descriptor generator cannot describe later leaves the "
@@ -805,14 +828,15 @@ def render_doc(rows, commit, inventory):
     every = sorted(PD_EXTRA_DESCRIBED + DESCRIBED)
     groups = collections.Counter(batch_group(read_desc(c)) for c in every)
     a("%d classes are described: %d from Pd's `extra` library (%s) and %d from cyclone (%d in tier 1, %d in the second batch, %d in "
-      "the third, %d in the fourth, %d in the fifth, %d in the sixth, %d in the seventh, %d in the eighth and %d in the ninth). "
+      "the third, %d in the fourth, %d in the fifth, %d in the sixth, %d in the seventh, %d in the eighth, %d in the ninth and "
+      "%d in the tenth). "
       "By `batch_group`, "
       "computed from each descriptor (group (a): every let a signal and no message but `dsp`; group (b): a signal inlet with "
       "control inlets, control outlets or messages; group (c): no signal let, a control class): group (a) %d, group (b) %d, "
       "group (c) %d." % (
           len(every), len(PD_EXTRA_DESCRIBED), name_list(PD_EXTRA_DESCRIBED), len(DESCRIBED), len(TIER1_DESCRIBED),
           len(SECOND_BATCH), len(THIRD_BATCH), len(FOURTH_BATCH), len(FIFTH_BATCH), len(SIXTH_BATCH), len(SEVENTH_BATCH),
-          len(EIGHTH_BATCH), len(NINTH_BATCH), groups["a"], groups["b"], groups["c"]))
+          len(EIGHTH_BATCH), len(NINTH_BATCH), len(TENTH_BATCH), groups["a"], groups["b"], groups["c"]))
     a("")
     a("### Tier 1")
     a("")
@@ -1024,6 +1048,30 @@ def render_doc(rows, commit, inventory):
           else "None of the ninth batch is lowered yet."))
     a("")
     control_table(a, NINTH_BATCH, descs, by_class)
+    a("")
+    descs = {c: read_desc(c) for c in TENTH_BATCH}
+    low = [c for c in lowered_classes() if c in TENTH_BATCH]
+    a("### Tenth batch")
+    a("")
+    a("The table readers: audio classes that read a Pd table their creation atoms name, admitted by the census with the table "
+      "calls the runtime serves over the patch's tables (`TABLE_CALLS`: `pd_findbyclass` of `garray_class`, "
+      "`garray_getfloatwords`, and `garray_usedindsp` and `garray_redraw`, which do nothing; and `cybuf_bug`'s `fprintf` to "
+      "`stderr`) for a class `manifest.txt` lists under `tables`, whose descriptor has the line `tables creation`. `index~`, "
+      "`lookup~`, `buffir~` and `wave~` find the table through the shared `cybuf.c` (vendored as `src/shared/signal/cybuf.c`, "
+      "a `shared` source of the library), `cycle~` by its own calls. Each reads channel 1 of the table it names, `<name>` or "
+      "`0-<name>` when there is none, which pdlang registers when the patch has it (an `#X array` or a `table`, its saved "
+      "points), and refuses by name a name no table of the patch has, a table something writes at run time and a message "
+      "that names another table (`set` into `lookup~` or `wave~`; `buffir~`'s and `cycle~`'s `set`, which take a symbol and "
+      "floats, and `cycle~`'s `buffer` and `setall`, are refused as every symbol message into a C external is). `wave~`'s "
+      "third float is its channel count, one signal outlet per channel: its descriptor is a `variadic table` of the probed "
+      "vectors (none, `t 0`, `t 0 7` and `t 0 7 2`), and pdlang refuses an instance with more than one outlet by name, and one "
+      "whose atoms no row has (`@interp` and the other attributes after the floats). `buffir~`'s offset and size inlets and "
+      "`lookup~`'s and `wave~`'s start and end inlets take the constructor's values (`inlet_scalars` `ctor`); `cycle~` "
+      "allocates its cosine table in the constructor (`heap_ctor`). %s `index~` is described only: %s." % (
+          "Of the tenth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
+          else "None of the tenth batch is lowered yet.", md(INDEX_DESCRIBED_WHY)))
+    a("")
+    batch_table(a, TENTH_BATCH, descs, by_class)
     a("")
     a("Considered and left out of the second to fourth batches:")
     a("")

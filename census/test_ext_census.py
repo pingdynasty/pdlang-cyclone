@@ -174,24 +174,27 @@ def committed_part():
     by_outcome, by_kind, files = ec.totals(rows)
     refused = sum(n for o, n in by_outcome.items() if o not in ("admitted", "unmapped"))
     check("table: 201 classes", len(rows) == 201 and len({r[0] for r in rows}) == 201, len(rows))
-    check("table: 122 admitted", by_outcome["admitted"] == 122, by_outcome)
-    check("table: 70 refused", refused == 70, refused)
+    check("table: 127 admitted", by_outcome["admitted"] == 127, by_outcome)
+    check("table: 65 refused", refused == 65, refused)
     check("table: 9 unmapped (the aliases, the library class and the two creators only a comment names)",
           [r[0] for r in rows if r[2] == "unmapped"] == ["!-", "!-~", "!/", "!/~", "%~", "+=~", "_phasewrap1~", "_phasewrap2~", "cyclone"],
           [r[0] for r in rows if r[2] == "unmapped"])
     check("table: refusals by category", {n: by_outcome[n] for n in by_outcome if n not in ("admitted", "unmapped")} == {
-        "gui": 22, "patch topology": 12, "proxy inlets": 11, "named state": 9, "stdio / os": 7, "heap": 7,
+        "gui": 22, "patch topology": 12, "proxy inlets": 11, "named state": 4, "stdio / os": 7, "heap": 7,
         "text / binbuf": 2}, by_outcome)
-    check("table: admitted by kind", dict(by_kind) == {"control": 75, "mixed": 33, "signal": 14}, by_kind)
-    check("table: 109 admitted source files", len(files) == 109, len(files))
+    check("table: admitted by kind", dict(by_kind) == {"control": 75, "mixed": 37, "signal": 15}, by_kind)
+    check("table: 114 admitted source files", len(files) == 114, len(files))
+    check("table: the classes of the manifest's `tables` lines are admitted, the tenth batch",
+          ec.table_classes() == ec.TENTH_BATCH and all(by_class0[c][2] == "admitted" for c in ec.TENTH_BATCH
+                                                       for by_class0 in [{r[0]: r for r in rows}]), ec.table_classes())
     check("table: a refused class has a cause symbol and no kind, an admitted one a kind and no symbol",
           all((r[3] != "" and r[4] == "") for r in rows if r[2] not in ("admitted", "unmapped"))
           and all((r[3] == "" and r[4] != "") for r in rows if r[2] == "admitted"))
     check("table: every outcome is a known one",
           set(by_outcome) <= {"admitted", "unmapped"} | set(ec.CATEGORY_NAMES), set(by_outcome))
     diags = [ec.diagnostic(r[0], r[2], r[3]) for r in rows if r[2] != "admitted"]
-    check("diagnostic: one per refused or unmapped class (79), each naming the class and docs/EXTERNALS.md",
-          len(diags) == 79 and all(d.startswith("cyclone `") and d.endswith("; see docs/EXTERNALS.md") for d in diags), len(diags))
+    check("diagnostic: one per refused or unmapped class (74), each naming the class and docs/EXTERNALS.md",
+          len(diags) == 74 and all(d.startswith("cyclone `") and d.endswith("; see docs/EXTERNALS.md") for d in diags), len(diags))
     bondo = [r for r in rows if r[0] == "bondo"][0]
     check("diagnostic: bondo is a proxy-inlet refusal",
           ec.diagnostic("bondo", bondo[2], bondo[3]) ==
@@ -208,19 +211,22 @@ def committed_part():
     check("tier 1: the two classes only a comment of phasewrap.c names are unmapped, not admitted",
           all(by_class[c][2] == "unmapped" and by_class[c][1] == "" for c in ("_phasewrap1~", "_phasewrap2~")))
     batches = ec.SECOND_BATCH + ec.THIRD_BATCH + ec.FOURTH_BATCH
-    check("described: tier 1's and the second to ninth batches', each once, sorted",
+    check("described: tier 1's and the second to tenth batches', each once, sorted",
           ec.DESCRIBED == sorted(ec.TIER1_DESCRIBED + batches + ec.FIFTH_BATCH + ec.SIXTH_BATCH + ec.SEVENTH_BATCH + ec.EIGHTH_BATCH
-                                 + ec.NINTH_BATCH)
+                                 + ec.NINTH_BATCH + ec.TENTH_BATCH)
           and len(set(ec.DESCRIBED)) == len(ec.DESCRIBED), ec.DESCRIBED)
     audio = {r[0] for r in rows if r[2] == "admitted" and r[1].startswith("audio/")}
     left = [c for c, _ in ec.LEFT_OUT]
-    check("batches: the second to fourth batches and the classes left out are the admitted audio classes outside tier 1, each once",
-          sorted(batches + left) == sorted(audio - set(tier1)) and len(set(left)) == len(left),
-          sorted(audio - set(tier1) - set(batches + left)) or sorted(set(batches + left) - (audio - set(tier1))))
-    check("described: 70 in all, 28 before the fourth batch (3 of Pd's `extra` library, 11 of tier 1, 4 + 10 of the batches), 13 in "
-          "the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in the eighth and 2 in the ninth",
-          len(ec.PD_EXTRA_DESCRIBED) + len(ec.DESCRIBED) == 70 and len(ec.FOURTH_BATCH) == 13 and len(ec.FIFTH_BATCH) == 12
+    batches_t = batches + ec.TENTH_BATCH
+    check("batches: the second to fourth and the tenth batches and the classes left out are the admitted audio classes outside "
+          "tier 1, each once",
+          sorted(batches_t + left) == sorted(audio - set(tier1)) and len(set(left)) == len(left),
+          sorted(audio - set(tier1) - set(batches_t + left)) or sorted(set(batches_t + left) - (audio - set(tier1))))
+    check("described: 75 in all, 28 before the fourth batch (3 of Pd's `extra` library, 11 of tier 1, 4 + 10 of the batches), 13 in "
+          "the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in the eighth, 2 in the ninth and 5 in the tenth",
+          len(ec.PD_EXTRA_DESCRIBED) + len(ec.DESCRIBED) == 75 and len(ec.FOURTH_BATCH) == 13 and len(ec.FIFTH_BATCH) == 12
           and len(ec.SIXTH_BATCH) == 12 and len(ec.SEVENTH_BATCH) == 1 and len(ec.EIGHTH_BATCH) == 2 and len(ec.NINTH_BATCH) == 2
+          and len(ec.TENTH_BATCH) == 5
           and len(ec.PD_EXTRA_DESCRIBED) + len(ec.TIER1_DESCRIBED) + len(ec.SECOND_BATCH) + len(ec.THIRD_BATCH) == 28,
           (len(ec.PD_EXTRA_DESCRIBED), len(ec.DESCRIBED), len(ec.FOURTH_BATCH), len(ec.FIFTH_BATCH), len(ec.SIXTH_BATCH),
            len(ec.SEVENTH_BATCH), len(ec.EIGHTH_BATCH), len(ec.NINTH_BATCH)))
@@ -408,7 +414,7 @@ def doc_part(tmp):
     check("doc: `doc` prints exactly the committed file", rc == 0 and generated == have)
     stale = os.path.join(tmp, "EXTERNALS.md")
     with open(stale, "w", encoding="utf-8") as f:
-        f.write(have.replace("122", "125", 1))
+        f.write(have.replace("127", "125", 1))
     rc, text = run(["doc", "--check", "-o", stale])
     check("doc: --check fails on a file that differs", rc == 1 and text.startswith("FAIL"), text)
     rc, text = run(["doc", "--check", "-o", os.path.join(tmp, "missing.md")])
@@ -441,12 +447,13 @@ def doc_part(tmp):
           and "### Fourth batch" in described)
     every = ec.PD_EXTRA_DESCRIBED + ec.DESCRIBED
     groups = collections.Counter(ec.batch_group(ec.read_desc(c)) for c in every)
-    check("doc: it states the described count (70 = 53 + 12 + 1 + 2 + 2) and the count per group, computed from the descriptors",
-          "\n70 classes are described: 3 from Pd's `extra` library (`bob~`, `choice` and `lrshift~`) and 67 from cyclone (11 in tier 1, "
+    check("doc: it states the described count (75 = 53 + 12 + 1 + 2 + 2 + 5) and the count per group, computed from the "
+          "descriptors",
+          "\n75 classes are described: 3 from Pd's `extra` library (`bob~`, `choice` and `lrshift~`) and 72 from cyclone (11 in tier 1, "
           "4 in the second batch, 10 in the third, 13 in the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in "
-          "the eighth and 2 in the ninth)." in described
+          "the eighth, 2 in the ninth and 5 in the tenth)." in described
           and "group (a) %d, group (b) %d, group (c) %d." % (groups["a"], groups["b"], groups["c"]) in described
-          and groups["a"] + groups["b"] + groups["c"] == 70 and (groups["a"], groups["b"], groups["c"]) == (15, 25, 30),
+          and groups["a"] + groups["b"] + groups["c"] == 75 and (groups["a"], groups["b"], groups["c"]) == (15, 30, 30),
           (groups, described.split("classes are described")[0][-4:]))
     check("doc: each fifth-batch class is listed with its lets, methods, creation, size rule, group, messages per call and vendored file",
           all(("| `%s` | `%s` | `%s` | `%s` | `%s` | `%s` | size %s, heap_ctor %s | (c) | %s | `src/control/%s` |" % (
@@ -486,8 +493,15 @@ def doc_part(tmp):
     check("doc: the sentence of lowered classes names every class of PD_LOWERED_CONTROL_EXTERNALS, in its order, and no other",
           "and " + ec.name_list(controls) + " lower as control classes the run-time queue calls" in described
           and len(controls) == len(set(controls)), controls)
-    check("lowered: the lowered classes are the units then the control ones, each once, 33 + 22",
-          lowered == units + controls and len(lowered) == len(set(lowered)) == 55 and len(controls) == 22, lowered)
+    check("lowered: the lowered classes are the units then the control ones, each once, 37 + 22",
+          lowered == units + controls and len(lowered) == len(set(lowered)) == 59 and len(controls) == 22, lowered)
+    tenth = ec.TENTH_BATCH
+    check("tenth batch: the table readers, each with its `tables creation` line, `index~` described only with its reason in "
+          "the doc and the others lowered",
+          all(ec.read_desc(c).get("tables") == "creation" for c in tenth)
+          and [c for c in lowered if c in tenth] == ["lookup~", "buffir~", "wave~", "cycle~"]
+          and "### Tenth batch" in described and ec.md(ec.INDEX_DESCRIBED_WHY) in described,
+          [c for c in lowered if c in tenth])
     seventh = ec.SEVENTH_BATCH
     check("doc: the seventh batch is `scale`, an admitted control class whose source is `control/scale.c`, apart from the audio "
           "`scale~` of the fourth batch, and the doc lists it with its lets, methods, creation, size rule, group and messages per call",
