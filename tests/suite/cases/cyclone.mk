@@ -4553,6 +4553,22 @@ EXT_PATH.p382q_index_refused_set := descriptors
 p382q_index_refused_set-libpd p382q_index_refused_set-pdlang:
 	refused $@ $^ "the float method of a C external is not lowered yet"
 
+EXT_PATH.p384a_onebang_sym := descriptors
+ORACLE_C.p384a_onebang_sym := onebang_setup=src/control/onebang.c
+p384a_onebang_sym-libpd p384a_onebang_sym-pdlang: golden/libpd-c/p384a_onebang_sym.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p384b_onebang_any := descriptors
+ORACLE_C.p384b_onebang_any := onebang_setup=src/control/onebang.c
+p384b_onebang_any-libpd p384b_onebang_any-pdlang: golden/libpd-c/p384b_onebang_any.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p384c_onebang_refused_runsym := descriptors
+p384c_onebang_refused_runsym-libpd p384c_onebang_refused_runsym-pdlang:
+	refused $@ $^ "into this object is not lowered by the run-time queue"
+
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
 EXT_LIB.pextlib_a_avg_phasor := 1
