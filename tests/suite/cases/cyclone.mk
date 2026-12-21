@@ -4462,6 +4462,82 @@ EXT_PATH.p363c_pak_refused_one_arg := descriptors
 p363c_pak_refused_one_arg-libpd p363c_pak_refused_one_arg-pdlang:
 	refused $@ $^ "creation arguments (1) are not covered by the descriptor of"
 
+EXT_PATH.p382a_index_read := descriptors
+ORACLE_C.p382a_index_read := index_tilde_setup=src/index.c
+ORACLE_SHARED.p382a_index_read := src/shared/signal/cybuf.c
+p382a_index_read-libpd p382a_index_read-pdlang: golden/libpd-c/p382a_index_read.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382b_index_chan_arg := descriptors
+ORACLE_C.p382b_index_chan_arg := index_tilde_setup=src/index.c
+ORACLE_SHARED.p382b_index_chan_arg := src/shared/signal/cybuf.c
+p382b_index_chan_arg-libpd p382b_index_chan_arg-pdlang: golden/libpd-c/p382b_index_chan_arg.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382c_lookup_read := descriptors
+ORACLE_C.p382c_lookup_read := lookup_tilde_setup=src/lookup.c
+ORACLE_SHARED.p382c_lookup_read := src/shared/signal/cybuf.c
+p382c_lookup_read-libpd p382c_lookup_read-pdlang: golden/libpd-c/p382c_lookup_read.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382d_buffir_fir := descriptors
+ORACLE_C.p382d_buffir_fir := buffir_tilde_setup=src/buffir.c
+ORACLE_SHARED.p382d_buffir_fir := src/shared/signal/cybuf.c
+p382d_buffir_fir-libpd p382d_buffir_fir-pdlang: golden/libpd-c/p382d_buffir_fir.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382e_wave_read := descriptors
+ORACLE_C.p382e_wave_read := wave_tilde_setup=src/wave.c
+ORACLE_SHARED.p382e_wave_read := src/shared/signal/cybuf.c
+p382e_wave_read-libpd p382e_wave_read-pdlang: golden/libpd-c/p382e_wave_read.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382f_cycle_table := descriptors
+ORACLE_C.p382f_cycle_table := cycle_tilde_setup=src/cycle.c
+p382f_cycle_table-libpd p382f_cycle_table-pdlang: golden/libpd-c/p382f_cycle_table.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382g_abs := descriptors
+ORACLE_C.p382g_abs := index_tilde_setup=src/index.c lookup_tilde_setup=src/lookup.c buffir_tilde_setup=src/buffir.c wave_tilde_setup=src/wave.c cycle_tilde_setup=src/cycle.c
+ORACLE_SHARED.p382g_abs := src/shared/signal/cybuf.c
+p382g_abs-libpd p382g_abs-pdlang: golden/libpd-c/p382g_abs.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382h_lib_lookup := descriptors
+ORACLE_C.p382h_lib_lookup := lookup_tilde_setup=src/lookup.c
+ORACLE_SHARED.p382h_lib_lookup := src/shared/signal/cybuf.c
+EXT_LIB.p382h_lib_lookup := 1
+p382h_lib_lookup-libpd p382h_lib_lookup-pdlang: golden/libpd-c/p382h_lib_lookup.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382j_buffir_refused_set := descriptors
+p382j_buffir_refused_set-libpd p382j_buffir_refused_set-pdlang:
+	refused $@ $^ "is not lowered in libpd / pdlang mode"
+
+EXT_PATH.p382k_cycle_refused_set := descriptors
+p382k_cycle_refused_set-libpd p382k_cycle_refused_set-pdlang:
+	refused $@ $^ "is not lowered in libpd / pdlang mode"
+
+EXT_PATH.p382l_wave_refused_outs := descriptors
+p382l_wave_refused_outs-libpd p382l_wave_refused_outs-pdlang:
+	refused $@ $^ "table): a C external with lets other than its"
+
+EXT_PATH.p382m_lookup_refused_noname := descriptors
+p382m_lookup_refused_noname-libpd p382m_lookup_refused_noname-pdlang:
+	refused $@ $^ "which no table of the patch is"
+
+EXT_PATH.p382o_lookup_refused_set := descriptors
+p382o_lookup_refused_set-libpd p382o_lookup_refused_set-pdlang:
+	refused $@ $^ "names its table at run time, which is not built"
+
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
 EXT_LIB.pextlib_a_avg_phasor := 1

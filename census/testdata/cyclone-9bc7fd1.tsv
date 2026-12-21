@@ -56,7 +56,7 @@ bondo	control/bondo.c	proxy inlets	class_addpointer
 borax	control/borax.c	admitted		control
 bucket	control/bucket.c	admitted		control
 buddy	control/buddy.c	proxy inlets	class_addpointer	
-buffir~	audio/buffir.c	named state	garray_class	
+buffir~	audio/buffir.c	admitted		mixed
 capture	control/capture.c	gui	glist_getfont	
 capture~	audio/capture.c	gui	glist_getcanvas	
 cartopol	control/cartopol.c	admitted		control
@@ -71,7 +71,7 @@ count~	audio/count.c	admitted		signal
 cross~	audio/cross.c	admitted		mixed
 curve~	audio/curve.c	admitted		mixed
 cycle	control/cycle.c	admitted		control
-cycle~	audio/cycle.c	named state	garray_class	
+cycle~	audio/cycle.c	admitted		mixed
 cyclone		unmapped		
 dbtoa	control/dbtoa.c	admitted		control
 dbtoa~	audio/dbtoa.c	admitted		signal
@@ -95,7 +95,7 @@ funnel	control/funnel.c	admitted		control
 gate	control/gate.c	proxy inlets	class_addpointer	
 gate~	audio/gate.c	patch topology	linetraverser_next	
 histo	control/histo.c	admitted		control
-index~	audio/index.c	named state	garray_class	
+index~	audio/index.c	admitted		signal
 iter	control/iter.c	admitted		control
 join	control/join.c	heap	calloc	
 join-inlet	control/join.c	heap	calloc	
@@ -103,7 +103,7 @@ kink~	audio/kink.c	patch topology	linetraverser_next
 linedrive	control/linedrive.c	admitted		control
 listfunnel	control/listfunnel.c	admitted		control
 loadmess	control/loadmess.c	patch topology	sys_noloadbang	
-lookup~	audio/lookup.c	named state	garray_class	
+lookup~	audio/lookup.c	admitted		mixed
 lores~	audio/lores.c	admitted		mixed
 match	control/match.c	admitted		control
 matrix~	audio/matrix.c	patch topology	linetraverser_next	
@@ -191,7 +191,7 @@ unjoin	control/unjoin.c	admitted		control
 urn	control/urn.c	stdio / os	sys_getrealtime	
 uzi	control/uzi.c	admitted		control
 vectral~	audio/vectral.c	patch topology	linetraverser_next	
-wave~	audio/wave.c	named state	garray_class	
+wave~	audio/wave.c	admitted		mixed
 xbendin	control/xbendin.c	admitted		control
 xbendin2	control/xbendin2.c	admitted		control
 xbendout	control/xbendout.c	admitted		control

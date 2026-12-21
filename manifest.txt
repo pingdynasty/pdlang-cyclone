@@ -9,6 +9,16 @@
 #   cross-cflags  C flags of the wasm32 and arm builds only: cyclone's shared.h names the byte order of a double's two
 #                 words only for Linux, the BSDs and Windows; wasm32-wasi and the bare-metal Cortex-M4 are little-endian
 #   lib           the static library `make lib` writes, lib<lib>.a
+#   shared        a source of src/shared that classes call into, built into the library beside them (repeatable):
+#                 cybuf.c, the table lookup of the table readers
+#   tables        a class that reads the Pd tables its creation atoms name through the shared cybuf.c (repeatable):
+#                 the generator lets it call the runtime's table calls (`pd_findbyclass`, `garray_getfloatwords`, ...),
+#                 which every other class that names a table stays refused for, and its descriptor has the line
+#                 `tables creation`; pdlang registers each table of the patch such a name reaches and refuses by name a
+#                 name no table has, a table written at run time and a message that renames the table
+#                 (docs/DESIGN-extrt-tables.md in pdlang). Every class here reads channel 1 at creation (`n`, or `0-n`
+#                 when there is none): `index~` hands cybuf.c its single-channel flag, 1, where its channel argument
+#                 was meant to go, so `index~ t 2` reads `t` until a float into its right inlet picks `1-t`
 #
 # A class row: the class name; its setup function; its source; the source's path upstream; its licence (the word the
 # descriptor records); the kind (`signal` a unit of pdlang's signal seam, `control` a call target of its run-time queue,
@@ -21,6 +31,12 @@ commit        9bc7fd1
 include       src/shared
 cross-cflags  -DSHARED_HIOFFSET=1 -DSHARED_LOWOFFSET=0
 lib           pdlang_cyclone
+shared        src/shared/signal/cybuf.c
+tables        index~
+tables        lookup~
+tables        buffir~
+tables        wave~
+tables        cycle~
 
 avg~        | avg_tilde_setup        | src/avg.c                | cyclone_objects/binaries/audio/avg.c          | BSD-3            | mixed     | 0  | -
 peakamp~    | peakamp_tilde_setup    | src/peakamp.c            | cyclone_objects/binaries/audio/peakamp.c      | BSD-3            | mixed     | 0  | 10 ; 0 ; 100
@@ -60,6 +76,11 @@ scale~      | scale_tilde_setup      | src/scale.c              | cyclone_object
 svf~        | svf_tilde_setup        | src/svf.c                | cyclone_objects/binaries/audio/svf.c          | BSD-3            | signal    | 0  | - ; 100 0.5 ; 1000
 trapezoid~  | trapezoid_tilde_setup  | src/trapezoid.c          | cyclone_objects/binaries/audio/trapezoid.c    | BSD-3            | signal    | 0  | - ; 0.2 0.8
 triangle~   | triangle_tilde_setup   | src/triangle.c           | cyclone_objects/binaries/audio/triangle.c     | BSD-3            | signal    | 0  | - ; 0.5
+index~      | index_tilde_setup      | src/index.c              | cyclone_objects/binaries/audio/index.c        | BSD-3            | described | 0  | -
+lookup~     | lookup_tilde_setup     | src/lookup.c             | cyclone_objects/binaries/audio/lookup.c       | BSD-3            | signal    | 0  | -
+buffir~     | buffir_tilde_setup     | src/buffir.c             | cyclone_objects/binaries/audio/buffir.c       | BSD-3            | signal    | 0  | -
+wave~       | wave_tilde_setup       | src/wave.c               | cyclone_objects/binaries/audio/wave.c         | BSD-3            | signal    | 0  | - ; t 0 ; t 0 7 ; t 0 7 2
+cycle~      | cycle_tilde_setup      | src/cycle.c              | cyclone_objects/binaries/audio/cycle.c        | BSD-3            | signal    | 0  | -
 atanh       | atanh_setup            | src/control/atanh.c      | cyclone_objects/binaries/control/atanh.c      | BSD-3            | control   | 0  | - ; 0.5
 asinh       | asinh_setup            | src/control/asinh.c      | cyclone_objects/binaries/control/asinh.c      | BSD-3            | control   | 0  | - ; 0.5
 rminus      | rminus_setup           | src/control/rminus.c     | cyclone_objects/binaries/control/rminus.c     | BSD-3            | control   | 0  | - ; 2
