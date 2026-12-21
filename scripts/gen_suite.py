@@ -98,6 +98,11 @@ OWN_REFUSALS = {
         "the float method of a C external is not lowered yet",
         "a message into the main inlet of an `index~`, which has a float method: pdlang lowers only the signal path of "
         "a C external's main inlet"),
+    "p384c_onebang_refused_runsym": (
+        "into this object is not lowered by the run-time queue",
+        "a `symbol $1` message whose `$1` a `makefilename` gives at run time, into `onebang`: pdlang passes a C "
+        "external's method only a constant name (the descriptor's `symatoms` line), and the queue refuses a run-time "
+        "symbol into the box first"),
 }
 # a function a shared source's header declares: `<type> [*]<name>(...);` at the start of a line, no `static`
 PROTO = re.compile(r"^(?!static\b)[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*;", re.M)
