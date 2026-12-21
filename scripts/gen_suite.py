@@ -4,7 +4,8 @@
 (pdlang's tests/README.md, "Running another repository's rows"), written from tests/pd/, tests/signal/, tests/lib/
 and manifest.txt into tests/suite/. A row is named by its patch's file name; three kinds of patch:
 
-- tests/pd/<row>/<row>.pd, with its host events tests/pd/<row>/<row>.events.txt when it has any;
+- tests/pd/<row>/<row>.pd, with its host events tests/pd/<row>/<row>.events.txt when it has any, and the
+  abstractions it loads beside it (every other `.pd` of the folder, whose boxes count as the row's);
 - tests/signal/<row>.pd, each the classes' signal lets wired from ordinary sources into a dac~, and messages into
   them: a float is an inlet's constant signal (a main inlet that a `signal` method declares has none: there a float is
   Pd's `no method for 'float'` post), another message into the main inlet a method call (a patch whose name
@@ -18,13 +19,17 @@ What it writes:
   names the setup and source of each manifest class the row creates (an `#X obj` box whose class is the manifest's
   class name), so vanilla Pd renders the golden with the real external, and its `EXT_PATH.<row>` argument names
   descriptors/, the classes' descriptors pdlang builds it with. The family's `ORACLE_INC.cyclone` argument is the
-  manifest's include folders. A row that creates no manifest class has neither argument and is judged against
+  manifest's include folders. A row whose classes call a function of a manifest `shared` source (one its header,
+  `<stem>.h` beside it, declares: cybuf.c's `cybuf_init`, ...) has the argument `ORACLE_SHARED.<row>` naming those
+  sources, linked beside the classes in the oracle and in pdlang's build. A row that creates no manifest class has
+  neither argument and is judged against
   libpd's own golden, golden/libpd/<row>.out. A `_refused_` row has `EXT_PATH` only and the check `refused` with the refusal's text, no golden. A tests/lib row has
   `EXT_LIB.<row> := 1`: its `-pdlang` row also derives `-extlib` (natively, linked with a library of its `ORACLE_C`
   classes alone; a patch object built with `-fextrt=external` also links pdlang's externals runtime,
   libpdlang_extrt.a), `-extlib-wasm32` (the same on wasm32, bit for bit the native render) and
   `-extlib-thumbv7em` (linked for the Cortex-M4, its header naming each class as loaded from --ext-path).
-- tests/suite/patches/cyclone/<row>.pd: a relative link to the row's patch, which stays where it is, and, for a
+- tests/suite/patches/cyclone/<row>.pd: a relative link to the row's patch, which stays where it is (and one to each
+  of its abstractions, under its own name, which must be unique in the folder), and, for a
   tests/pd row with events, <row>.events, its host events (plibpd's `send <name> 0 [<value>]` lines between
   `process 512` blocks) in the suite's form (pdlang's tests/events.h): `<frame> float <name> <value>` or
   `<frame> bang <name>`, the frame 512 times the blocks before it.
@@ -73,12 +78,27 @@ OWN_REFUSALS = {
     "p363c_pak_refused_one_arg": (
         "creation arguments (1) are not covered by the descriptor of",
         "no row of the class's `variadic` table takes the creation arguments, which pdlang does not lower"),
+    "p382l_wave_refused_outs": (
+        "table): a C external with lets other than its",
+        "a `wave~` whose third float asks for two channels makes a signal outlet per channel, lets other than its "
+        "descriptor's `inlets` / `outlets` lines (a row of its `variadic` table), which pdlang does not lower"),
+    "p382m_lookup_refused_noname": (
+        "which no table of the patch is",
+        "a `lookup~` naming a table the patch has none of: Pd looks it up by name at run time, and pdlang reads only a "
+        "table of the patch it names at creation (the descriptor's `tables` line)"),
+    "p382o_lookup_refused_set": (
+        "names its table at run time, which is not built",
+        "a `set` message into a `lookup~`: it names another table at run time, and pdlang binds the table the class "
+        "names at creation"),
 }
+# a function a shared source's header declares: `<type> [*]<name>(...);` at the start of a line, no `static`
+PROTO = re.compile(r"^(?!static\b)[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*;", re.M)
+COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 
 
 def manifest():
-    """-> ([(class, setup, source, kind)] in the file's order, [include folder])."""
-    classes, incs = [], []
+    """-> ([(class, setup, source, kind)] in the file's order, [include folder], [shared source])."""
+    classes, incs, shared = [], [], []
     for line in open(os.path.join(HERE, "manifest.txt")):
         if line.lstrip().startswith("#") or not line.strip():
             continue
@@ -87,7 +107,19 @@ def manifest():
             classes.append((f[0], f[1], f[2], f[5]))
         elif line.split()[0] == "include":
             incs.append(line.split()[1])
-    return classes, incs
+        elif line.split()[0] == "shared":
+            shared.append(line.split()[1])
+    return classes, incs, shared
+
+
+def shared_callers(shared):
+    """-> {shared source: re of a call of a function it defines}: the functions its header (`<stem>.h` beside it)
+    declares."""
+    out = {}
+    for s in shared:
+        names = PROTO.findall(open(os.path.join(HERE, os.path.splitext(s)[0] + ".h")).read())
+        out[s] = re.compile(r"\b(?:%s)\s*\(" % "|".join(sorted(set(names))))
+    return out
 
 
 def events(path):
@@ -124,18 +156,34 @@ def rows():
     return sorted(found)
 
 
+def abstractions(kind, path):
+    """The abstractions of a tests/pd row: every other `.pd` of its folder (Pd and pdlang look for an abstraction in
+    the patch's own folder), sorted; none for the other kinds."""
+    if kind != "pd":
+        return []
+    d = os.path.dirname(path)
+    own = os.path.basename(path)
+    return sorted(os.path.join(d, f) for f in os.listdir(os.path.join(HERE, d)) if f.endswith(".pd") and f != own)
+
+
+def row_text(kind, path):
+    """The text of a row's patch and of its abstractions, whose boxes the row creates too."""
+    return "".join(open(os.path.join(HERE, p)).read() for p in [path] + abstractions(kind, path))
+
+
 def uncovered(found, classes):
     """The lowered manifest classes no row of `found` creates, a `_refused_` row aside."""
     used = set()
-    for row, _, path in found:
+    for row, kind, path in found:
         if REFUSED not in row:
-            used |= set(OBJ.findall(open(os.path.join(HERE, path)).read()))
+            used |= set(OBJ.findall(row_text(kind, path)))
     return [c for c, _, _, kind in classes if kind in LOWERED and c not in used]
 
 
 def generate():
     """-> {path: content} of the text files, {path: target} of the links."""
-    classes, incs = manifest()
+    classes, incs, shared = manifest()
+    calls = shared_callers(shared)
     found = rows()
     missing = uncovered(found, classes)
     if missing:
@@ -151,9 +199,11 @@ def generate():
     dev = ["# The deviations of the cyclone family (pdlang's tests/deviations.tsv has the format), written by "
            "scripts/gen_suite.py: the `_refused_` rows; every other check is exact."]
     for row, kind, path in found:
-        text = open(os.path.join(HERE, path)).read()
-        used = set(OBJ.findall(text))
+        used = set(OBJ.findall(row_text(kind, path)))
         items = [f"{setup}={src}" for name, setup, src, _ in classes if name in used]
+        # a call left in a comment is none (cycle.c keeps its cybuf calls commented out)
+        srcs = [COMMENT.sub("", open(os.path.join(HERE, src)).read()) for name, _, src, _ in classes if name in used]
+        needs = [s for s in shared if any(calls[s].search(t) for t in srcs)]
         mk.append("")
         if REFUSED in row:
             mk.append(f"EXT_PATH.{row} := {DESCRIPTORS}")
@@ -166,12 +216,19 @@ def generate():
             if items:
                 mk.append(f"EXT_PATH.{row} := {DESCRIPTORS}")
                 mk.append(f"ORACLE_C.{row} := {' '.join(items)}")
+            if needs:
+                mk.append(f"ORACLE_SHARED.{row} := {' '.join(needs)}")
             if kind == "lib":
                 mk.append(f"EXT_LIB.{row} := 1")
             mk.append(f"{row}-libpd {row}-pdlang: golden/libpd{'-c' if items else ''}/{row}.out")
             mk.append("\texact $@ $^")
             mk.append("\ttrace $@ $^")
         links[os.path.join(PATCHES, row + ".pd")] = os.path.relpath(path, PATCHES)
+        for a in abstractions(kind, path):
+            link = os.path.join(PATCHES, os.path.basename(a))
+            if link in links:
+                sys.exit(f"gen_suite: {a}: an abstraction of this name is already linked into {PATCHES}")
+            links[link] = os.path.relpath(a, PATCHES)
         ev = os.path.join(HERE, os.path.dirname(path), row + ".events.txt")
         if kind == "pd" and os.path.isfile(ev):
             text = events(ev)
@@ -185,14 +242,14 @@ def generate():
 def self_test():
     """The coverage rule: with every row it names nothing; without the rows that alone create a class, it names that
     class. Exit 1 on a failure."""
-    classes, _ = manifest()
+    classes, _, _ = manifest()
     found = rows()
     if uncovered(found, classes):
         sys.exit(f"gen_suite self-test: the rows leave {uncovered(found, classes)} uncovered")
     creators = {}
-    for row, _, path in found:
+    for row, kind, path in found:
         if REFUSED not in row:
-            for c in set(OBJ.findall(open(os.path.join(HERE, path)).read())):
+            for c in set(OBJ.findall(row_text(kind, path))):
                 creators.setdefault(c, []).append(row)
     n = 0
     for c, _, _, kind in classes:
@@ -245,13 +302,14 @@ def main():
                     os.remove(full)
                 os.symlink(target, full)
     n = sum(1 for p in files if p.endswith(".events"))
+    nrows = len(rows())
     if check:
         for b in bad:
             print(f"check-suite: {b}")
-        print(f"check-suite: {'FAIL' if bad else 'PASS'} ({len(links)} rows, {n} event files, "
-              f"{len(bad)} files differ from scripts/gen_suite.py's; every lowered class in a row)")
+        print(f"check-suite: {'FAIL' if bad else 'PASS'} ({nrows} rows, {len(links) - nrows} abstractions, {n} event "
+              f"files, {len(bad)} files differ from scripts/gen_suite.py's; every lowered class in a row)")
         sys.exit(1 if bad else 0)
-    print(f"gen_suite: {len(links)} rows, {n} event files; {len(bad)} files written")
+    print(f"gen_suite: {nrows} rows, {len(links) - nrows} abstractions, {n} event files; {len(bad)} files written")
 
 
 if __name__ == "__main__":

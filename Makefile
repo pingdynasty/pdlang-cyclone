@@ -13,9 +13,13 @@
 #                                                         class compiled with --ext-path=descriptors, FAIL naming a class
 #                                                         whose descriptor pdlang refuses as malformed
 #   make lib TARGET=native|wasm32|arm PDLANG=<pdlang> O=<dir>
-#                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes only (no runtime)
+#                                                         $(O)/lib/$(TARGET)/lib<lib>.a, the classes and the manifest's
+#                                                         `shared` sources (no runtime)
 #   make check-provenance                                 every file of src/ and licenses/ has its PROVENANCE line and sha256
 #   make check-suite                                      tests/suite/ is what scripts/gen_suite.py writes (and its self-test)
+#   make check-inventory                                  census/inventory.tsv is what census/inventory.py table writes
+#                                                         from its committed inputs, and docs/INVENTORY.md what its
+#                                                         doc writes (a library with that script)
 #   make check PDLANG=<pdlang> BIN=<compiler> O=<dir>     all of them, `lib` for the three targets
 #   make suite PDLANG=<pdlang> BIN=<compiler> O=<dir> [GOLDEN_CACHE=<dir>] [ROWS=<patterns>] [-j N]
 #                                                         tests/suite/'s rows through pdlang's compliance suite
@@ -34,9 +38,10 @@ TARGETS := native wasm32 arm
 manifest_key = $(shell awk '$$1 == "$(1)" && !/\|/ { sub(/^[^ ]+ +/, ""); print }' $(MANIFEST))
 LIB := $(call manifest_key,lib)
 INCLUDES := $(call manifest_key,include)
+SHARED := $(call manifest_key,shared)
 CROSS_CFLAGS := $(call manifest_key,cross-cflags)
 
-.PHONY: descriptors check-descriptors check-lets check-census check-classes check-parse lib lib-all check-provenance check-suite suite check need-pdlang need-o need-bin
+.PHONY: descriptors check-descriptors check-lets check-census check-inventory check-classes check-parse lib lib-all check-provenance check-suite suite check need-pdlang need-o need-bin
 
 need-pdlang:
 	@test -n "$(PDLANG)" && test -f "$(PDLANG)/harness/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
@@ -77,7 +82,7 @@ lib: need-pdlang need-o
 	mkdir -p "$(O)/lib/$(TARGET)"
 	awk -F '|' '!/^ *#/ && /\|/ { gsub(/ /, "", $$1); gsub(/ /, "", $$3); print $$1 ":" $$3 }' $(MANIFEST) > "$(O)/lib/$(TARGET).classes.in"
 	sh "$(PDLANG)/externals/build.sh" $(TARGET) "$(O)/lib/$(TARGET)" --classes "$(O)/lib/$(TARGET).classes.in" \
-	  --src "$(CURDIR)" $(foreach i,$(INCLUDES),--inc "$(CURDIR)/$(i)") --cross-flags "$(CROSS_CFLAGS)" --lib $(LIB) \
+	  --src "$(CURDIR)" $(foreach i,$(INCLUDES),--inc "$(CURDIR)/$(i)") $(foreach s,$(SHARED),--shared $(s)) --cross-flags "$(CROSS_CFLAGS)" --lib $(LIB) \
 	  || { grep '^fail' "$(O)/lib/$(TARGET)/classes.txt"; exit 1; }
 
 lib-all:
@@ -92,6 +97,15 @@ check-census: need-pdlang need-o
 	PDLANG="$(PDLANG)" $(PYTHON) -I census/ext_census.py doc --check > "$(O)/census-doc.log" 2>&1 || { cat "$(O)/census-doc.log"; exit 1; }
 	PDLANG="$(PDLANG)" $(PYTHON) census/test_ext_census.py > "$(O)/census.log" 2>&1 || { grep -v '^PASS' "$(O)/census.log"; exit 1; }
 	@echo "check-census: PASS ($$(grep -c '^PASS' "$(O)/census.log") census cases; docs/EXTERNALS.md is the table's)"
+
+# the inventory of the library's classes (census/inventory.py): census/inventory.tsv is what `inventory.py table` writes
+# from census/inventory-inputs.tsv (what it read of an ELSE checkout and the generator's log) and manifest.txt,
+# docs/INVENTORY.md is what `inventory.py doc` writes from those, and every described row of the table has its manifest
+# row and descriptor
+check-inventory:
+	@$(PYTHON) -I census/inventory.py table --check
+	@$(PYTHON) -I census/inventory.py doc --check
+	@echo "check-inventory: PASS (census/inventory.tsv is what census/inventory.py table writes, docs/INVENTORY.md what its doc writes)"
 
 check-classes: need-pdlang need-o
 	PDLANG="$(PDLANG)" SCRATCH_DIR="$(O)/scratch" $(PYTHON) census/test_classes.py > "$(O)/classes.log" 2>&1 \
@@ -115,7 +129,8 @@ suite: need-pdlang need-o
 	$(MAKE) -C "$(PDLANG)/tests" validate check $(SUITE_LOCATIONS) PDLANG="$(BIN)" BUILD="$(O)/suite/build" \
 	  GOLDEN="$(O)/suite/golden" $(if $(GOLDEN_CACHE),GOLDEN_CACHE="$(GOLDEN_CACHE)") $(if $(ROWS),ROWS='$(ROWS)')
 
-# check-census and check-classes run where their scripts are: a library without a census of its own has neither
+# check-census, check-inventory and check-classes run where their scripts are: a library without a census of its own
+# has none of them
 check: check-provenance check-suite check-descriptors check-lets check-parse $(if $(wildcard census/ext_census.py),check-census) \
-  $(if $(wildcard census/test_classes.py),check-classes) lib-all
+  $(if $(wildcard census/inventory.py),check-inventory) $(if $(wildcard census/test_classes.py),check-classes) lib-all
 	@echo "check: PASS"
