@@ -536,7 +536,8 @@ def doc_part(tmp):
               c, files[c], d["inlets"], d["outlets"], d["methods"], d["creation"], d["size"], d["heap_ctor"],
               ec.messages_cell(d), os.path.basename(files[c]))) in described for c in ec.NINTH_BATCH for d in [ec.read_desc(c)])
           and all(c in lowered for c in ec.NINTH_BATCH)
-          and "Both lower in libpd and pdlang mode (`onebang`'s right inlet refused)." in described
+          and "Both lower in libpd and pdlang mode, but for `onebang`'s right inlet." in described
+          and "`symatoms symbol=0 anything=0`" in described
           and not any(("| `%s` | `control/%s.c` | it makes inlets" % (c, c)) in described for c in ec.NINTH_BATCH),
           [c for c in lowered if c in ec.NINTH_BATCH])
     fifth_low = [c for c in lowered if c in ec.FIFTH_BATCH]

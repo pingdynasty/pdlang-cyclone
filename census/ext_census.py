@@ -1043,7 +1043,14 @@ def render_doc(rows, commit, inventory):
       "of as many atoms, so its descriptor is a `variadic table` of the probed vectors (none, `1 2` and `1 2 3`): pdlang lowers "
       "an instance whose row has the lets of its `inlets` / `outlets` lines (`[pak]`, `[pak 1 2]`) and refuses any other by "
       "name (`[pak 1 2 3]`'s three inlets, an argument count no row has). %s" % (
-          "Both lower in libpd and pdlang mode (`onebang`'s right inlet refused)." if len(low) == len(NINTH_BATCH)
+          "Both lower in libpd and pdlang mode, but for `onebang`'s right inlet. Into `onebang`'s left inlet a bang, a "
+          "float, `bang1`, `stop`, a constant `symbol <name>` and a constant message of a selector it has no method for "
+          "(`foo 1 2`, a bare `foo`) build: its descriptor's `symatoms symbol=0 anything=0` line (format 15, from the "
+          "manifest's `symatoms onebang`) admits a name at atom 0 of the `symbol` and `anything` slots, whose probes the "
+          "generator measured sending only bangs and taking no heap (rows `p384a_onebang_sym`, `p384b_onebang_any`). A "
+          "symbol made at run time (a `makefilename` output through a `symbol $1` message) stays refused "
+          "(`p384c_onebang_refused_runsym`), as a symbol into any other class of this library does."
+          if len(low) == len(NINTH_BATCH)
           else "Of the ninth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
           else "None of the ninth batch is lowered yet."))
     a("")
