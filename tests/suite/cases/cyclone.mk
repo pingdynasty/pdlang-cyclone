@@ -4534,9 +4534,24 @@ EXT_PATH.p382m_lookup_refused_noname := descriptors
 p382m_lookup_refused_noname-libpd p382m_lookup_refused_noname-pdlang:
 	refused $@ $^ "which no table of the patch is"
 
+EXT_PATH.p382n_index_refused_channel := descriptors
+p382n_index_refused_channel-libpd p382n_index_refused_channel-pdlang:
+	refused $@ $^ "may name its table at run time, which is not built"
+
 EXT_PATH.p382o_lookup_refused_set := descriptors
 p382o_lookup_refused_set-libpd p382o_lookup_refused_set-pdlang:
 	refused $@ $^ "names its table at run time, which is not built"
+
+EXT_PATH.p382p_index_noname := descriptors
+ORACLE_C.p382p_index_noname := index_tilde_setup=src/index.c
+ORACLE_SHARED.p382p_index_noname := src/shared/signal/cybuf.c
+p382p_index_noname-libpd p382p_index_noname-pdlang: golden/libpd-c/p382p_index_noname.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p382q_index_refused_set := descriptors
+p382q_index_refused_set-libpd p382q_index_refused_set-pdlang:
+	refused $@ $^ "the float method of a C external is not lowered yet"
 
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c

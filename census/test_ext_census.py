@@ -493,14 +493,14 @@ def doc_part(tmp):
     check("doc: the sentence of lowered classes names every class of PD_LOWERED_CONTROL_EXTERNALS, in its order, and no other",
           "and " + ec.name_list(controls) + " lower as control classes the run-time queue calls" in described
           and len(controls) == len(set(controls)), controls)
-    check("lowered: the lowered classes are the units then the control ones, each once, 37 + 22",
-          lowered == units + controls and len(lowered) == len(set(lowered)) == 59 and len(controls) == 22, lowered)
+    check("lowered: the lowered classes are the units then the control ones, each once, 38 + 22",
+          lowered == units + controls and len(lowered) == len(set(lowered)) == 60 and len(controls) == 22, lowered)
     tenth = ec.TENTH_BATCH
-    check("tenth batch: the table readers, each with its `tables creation` line, `index~` described only with its reason in "
-          "the doc and the others lowered",
+    check("tenth batch: the table readers, each with its `tables creation` line, all lowered, `index~`'s refused inlets "
+          "and their reason in the doc",
           all(ec.read_desc(c).get("tables") == "creation" for c in tenth)
-          and [c for c in lowered if c in tenth] == ["lookup~", "buffir~", "wave~", "cycle~"]
-          and "### Tenth batch" in described and ec.md(ec.INDEX_DESCRIBED_WHY) in described,
+          and [c for c in lowered if c in tenth] == ["index~", "lookup~", "buffir~", "wave~", "cycle~"]
+          and "### Tenth batch" in described and ec.md(ec.INDEX_WHY) in described,
           [c for c in lowered if c in tenth])
     seventh = ec.SEVENTH_BATCH
     check("doc: the seventh batch is `scale`, an admitted control class whose source is `control/scale.c`, apart from the audio "

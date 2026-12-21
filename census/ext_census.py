@@ -123,15 +123,15 @@ EIGHTH_BATCH = ["listfunnel", "midiformat"]
 # with no creation argument its two atoms are integers (a float is truncated).
 NINTH_BATCH = ["onebang", "pak"]
 # The tenth batch: the table readers, admitted with the table calls of TABLE_CALLS (the manifest's `tables` lines). `index~`,
-# `lookup~`, `buffir~` and `wave~` find their table through the shared `cybuf.c`, `cycle~` by its own calls; `index~` is described
-# only (INDEX_DESCRIBED_WHY).
+# `lookup~`, `buffir~` and `wave~` find their table through the shared `cybuf.c`, `cycle~` by its own calls; `index~` is lowered
+# with its right inlet refused (INDEX_WHY).
 TENTH_BATCH = ["index~", "lookup~", "buffir~", "wave~", "cycle~"]
-INDEX_DESCRIBED_WHY = (
-    "a float into its right inlet (`ft1`) picks channel `<k>` of its table, `<k-1>-<name>`, at run time: pdlang builds it on the "
-    "run-time queue and the instance reads a table the module did not register, nothing where Pd reads the channel's table; the "
-    "compiler change that refuses a message into a control inlet past the first of a `tables` class is not made yet. Its creation "
-    "float is no table channel: the constructor hands `cybuf.c` its single-channel flag, 1, where the channel was meant to go, so "
-    "`index~ t 2` reads `t` (or `0-t`), as every class here does")
+INDEX_WHY = (
+    "a float into its right inlet (`ft1`) picks channel `<k>` of its table, `<k-1>-<name>`, at run time, a table the module "
+    "did not register, so pdlang refuses a message into a control inlet past the first of a `tables` class; a message into its "
+    "main inlet is refused too, as its float method is not lowered. Its creation float is no table channel: the constructor "
+    "hands `cybuf.c` its single-channel flag, 1, where the channel was meant to go, so `index~ t 2` reads `t` (or `0-t`), as "
+    "every class here does; with no name it reads no table and outputs zeros, as in Pd")
 DESCRIBED = sorted(TIER1_DESCRIBED + SECOND_BATCH + THIRD_BATCH + FOURTH_BATCH + FIFTH_BATCH + SIXTH_BATCH + SEVENTH_BATCH
                    + EIGHTH_BATCH + NINTH_BATCH + TENTH_BATCH)
 # The described classes that are Pd's own `extra` library (not cyclone's, so not in the table): the first five classes minus the
@@ -1067,9 +1067,9 @@ def render_doc(rows, commit, inventory):
       "vectors (none, `t 0`, `t 0 7` and `t 0 7 2`), and pdlang refuses an instance with more than one outlet by name, and one "
       "whose atoms no row has (`@interp` and the other attributes after the floats). `buffir~`'s offset and size inlets and "
       "`lookup~`'s and `wave~`'s start and end inlets take the constructor's values (`inlet_scalars` `ctor`); `cycle~` "
-      "allocates its cosine table in the constructor (`heap_ctor`). %s `index~` is described only: %s." % (
+      "allocates its cosine table in the constructor (`heap_ctor`). %s In `index~`, %s." % (
           "Of the tenth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
-          else "None of the tenth batch is lowered yet.", md(INDEX_DESCRIBED_WHY)))
+          else "None of the tenth batch is lowered yet.", md(INDEX_WHY)))
     a("")
     batch_table(a, TENTH_BATCH, descs, by_class)
     a("")

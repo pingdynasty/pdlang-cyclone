@@ -90,6 +90,14 @@ OWN_REFUSALS = {
         "names its table at run time, which is not built",
         "a `set` message into a `lookup~`: it names another table at run time, and pdlang binds the table the class "
         "names at creation"),
+    "p382n_index_refused_channel": (
+        "may name its table at run time, which is not built",
+        "a float into the right inlet of an `index~` picks the channel of its table, another table `<k-1>-<name>` at "
+        "run time, and pdlang binds the table the class names at creation"),
+    "p382q_index_refused_set": (
+        "the float method of a C external is not lowered yet",
+        "a message into the main inlet of an `index~`, which has a float method: pdlang lowers only the signal path of "
+        "a C external's main inlet"),
 }
 # a function a shared source's header declares: `<type> [*]<name>(...);` at the start of a line, no `static`
 PROTO = re.compile(r"^(?!static\b)[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*;", re.M)
