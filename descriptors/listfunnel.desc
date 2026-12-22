@@ -1,3 +1,4 @@
+format             18
 class              listfunnel
 setup              listfunnel_setup
 library            cyclone 9bc7fd1  cyclone_objects/binaries/control/listfunnel.c  sha256 d4c61a72775605f5754021397f2a29db1e79955adb09cae4fc5e1993085a5543  licence GPL-2.0-or-later
@@ -14,3 +15,5 @@ alloc_in_perform   no
 emits_from_perform no
 variadic           none
 sends              float=0:1 symbol=0:1 list=0:unbounded anything=0:unbounded offset=none
+symatoms           symbol=0 list=* anything=*
+outshapes          0=list:f2,list:f1+s1

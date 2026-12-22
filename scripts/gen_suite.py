@@ -103,6 +103,15 @@ OWN_REFUSALS = {
         "a `symbol $1` message whose `$1` a `makefilename` gives at run time, into `onebang`: pdlang passes a C "
         "external's method only a constant name (the descriptor's `symatoms` line), and the queue refuses a run-time "
         "symbol into the box first"),
+    "p386f_listfunnel_refused_runsym": (
+        "into this object is not lowered by the run-time queue",
+        "a `symbol $1` message whose `$1` a `makefilename` gives at run time, into `listfunnel`: pdlang sends on only "
+        "the names the box is given as constants (the descriptor's `symatoms` and `outshapes` lines), and the queue "
+        "refuses a run-time symbol into the box first"),
+    "p386g_listfunnel_refused_names": (
+        "for which an outlet would need more than 64 arms, is not lowered in libpd / pdlang mode",
+        "a list of 64 distinct names into `listfunnel`: pdlang builds one arm of the outlet per name it may send on, "
+        "and refuses an outlet of more than 64 (here 65, with the all-float list's)"),
 }
 # a function a shared source's header declares: `<type> [*]<name>(...);` at the start of a line, no `static`
 PROTO = re.compile(r"^(?!static\b)[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*;", re.M)
