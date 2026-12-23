@@ -18,7 +18,7 @@ A later change makes the driver print the diagnostic when a patch names a refuse
 
 1. **Population.** The compiled cyclone classes that the 2026-11-12 inventory records as unknown to pdlang: **201** (of 232 compiled non-vanilla names; 28 are already lowered by hvcc mode, 3 refused; vanilla-named classes are out of scope).
 2. **Undefined symbols.** For each class, its source file plus the closure of the library's `shared/` C files it links is compiled with the host `cc` against Pd's `m_pd.h`; `nm -u` lists the Pd API it calls and the libc / libm symbols it needs (`ext_census.py coverage`).
-3. **Admit or refuse.** A class is **admitted** when none of its undefined symbols is in a refusal category (the table below) and every Pd API symbol is in the runtime set (72 names, `EXTRT` in `census/ext_census.py`). Otherwise it is refused, with the first matching category (in the order of the table) and the first matching symbol as its cause (`ext_census.py rule`).
+3. **Admit or refuse.** A class is **admitted** when none of its undefined symbols is in a refusal category (the table below) and every Pd API symbol is in the runtime set (72 names, `EXTRT` in `census/ext_census.py`). Otherwise it is refused, with the first matching category (in the order of the table) and the first matching symbol as its cause (`ext_census.py rule`). A class `manifest.txt` lists under `tables` may also call the table calls of `TABLE_CALLS` (the tenth batch).
 
 Admitted means the class can be described and linked, not that its output has been compared with libpd: that is each descriptor batch's own probes. The rule is static, so a class the descriptor generator cannot describe later leaves the admitted set then.
 
@@ -26,24 +26,24 @@ Admitted means the class can be described and linked, not that its output has be
 
 | Outcome | Classes | Symbols that cause it |
 |---|---|---|
-| **admitted** | **122** (in 109 source files) | the runtime set |
+| **admitted** | **127** (in 114 source files) | the runtime set |
 | refused: gui | 22 | `sys_vgui`, `sys_gui`, `gfxstub_*`, `glist_*`, `class_setwidget`, `sys_hostfontsize` |
 | refused: patch topology | 12 | `linetraverser_*`, `obj_nexttraverseoutlet`, `obj_findsignalscalar`, `canvas_setcurrent` |
-| refused: named state | 9 | `pd_bind`, `pd_unbind`, `pd_findbyclass`, `garray_*`, `pd_pushsym` |
+| refused: named state | 4 | `pd_bind`, `pd_unbind`, `pd_findbyclass`, `garray_*`, `pd_pushsym` |
 | refused: proxy inlets | 11 | `class_addpointer` (the proxy-inlet pattern of `bondo`, `buddy`, `gate`, `switch`) |
 | refused: text / binbuf | 2 | `binbuf_*`, `atom_string` |
 | refused: stdio / os | 7 | `stderr`, `fprintf`, `time`, `rand`, `sys_getrealtime` |
 | refused: heap | 7 | `malloc`, `calloc`, `realloc`, `free` |
 | not mapped to a file | 9 | `!-`, `!-~`, `!/`, `!/~`, `%~`, `+=~`, `_phasewrap1~`, `_phasewrap2~`, `cyclone` (aliases made in `cyclone_lib.c`, the library class, and two creators that only a comment names) |
 
-122 + 22 + 12 + 9 + 11 + 2 + 7 + 7 + 9 = 201 classes; 192 are mapped to a source file. Admitted by kind: control 75, mixed 33, signal 14.
+127 + 22 + 12 + 4 + 11 + 2 + 7 + 7 + 9 = 201 classes; 192 are mapped to a source file. Admitted by kind: control 75, mixed 37, signal 15.
 Kinds: control (no `dsp_add`), mixed (`dsp_add` and a control outlet call), signal (`dsp_add` only).
 
 ## Described classes
 
-Tier 1 is the admitted classes whose Pd API calls are all among the 25 names the first five classes need (`ext_census.py tiers --list`, which prints it as tier 1): 12 classes. A class is **described** when `harness/ext_descgen.py` runs its vendored C through the runtime and writes `descriptors/<class>.desc`, and its inlet and outlet kinds equal those of the class created in the image's libpd (`ext_descgen.py --check`). Of the described classes, `avg~`, `peakamp~`, `phasewrap~`, `atodb~`, `dbtoa~`, `delta~`, `trunc~`, `zerox~`, `change~`, `mstosamps~`, `sampstoms~`, `rdiv~`, `maximum~`, `minimum~`, `Pow~`, `downsamp~`, `rminus~`, `modulo~`, `degrade~`, `thresh~`, `Clip~`, `cross~`, `deltaclip~`, `lores~`, `onepole~`, `overdrive~`, `phaseshift~`, `reson~`, `round~`, `scale~`, `svf~`, `trapezoid~` and `triangle~` lower in libpd and pdlang mode as signal units run by the runtime (the `signal` and `mixed` kinds of `manifest.txt`), and `atanh`, `asinh`, `rminus`, `rdiv`, `acosh`, `acos`, `asin`, `cosh`, `sinh`, `poltocar`, `cartopol`, `mean`, `linedrive`, `maximum`, `minimum`, `split`, `accum`, `peak`, `trough`, `scale`, `onebang` and `pak` lower as control classes the run-time queue calls (its `control` kind); the others are not lowered yet.
+Tier 1 is the admitted classes whose Pd API calls are all among the 25 names the first five classes need (`ext_census.py tiers --list`, which prints it as tier 1): 12 classes. A class is **described** when `harness/ext_descgen.py` runs its vendored C through the runtime and writes `descriptors/<class>.desc`, and its inlet and outlet kinds equal those of the class created in the image's libpd (`ext_descgen.py --check`). Of the described classes, `avg~`, `peakamp~`, `phasewrap~`, `atodb~`, `dbtoa~`, `delta~`, `trunc~`, `zerox~`, `change~`, `mstosamps~`, `sampstoms~`, `rdiv~`, `maximum~`, `minimum~`, `Pow~`, `downsamp~`, `rminus~`, `modulo~`, `degrade~`, `thresh~`, `Clip~`, `cross~`, `deltaclip~`, `lores~`, `onepole~`, `overdrive~`, `phaseshift~`, `reson~`, `round~`, `scale~`, `svf~`, `trapezoid~`, `triangle~`, `index~`, `lookup~`, `buffir~`, `wave~` and `cycle~` lower in libpd and pdlang mode as signal units run by the runtime (the `signal` and `mixed` kinds of `manifest.txt`), and `atanh`, `asinh`, `rminus`, `rdiv`, `acosh`, `acos`, `asin`, `cosh`, `sinh`, `poltocar`, `cartopol`, `mean`, `linedrive`, `maximum`, `minimum`, `split`, `accum`, `peak`, `trough`, `scale`, `listfunnel`, `onebang` and `pak` lower as control classes the run-time queue calls (its `control` kind); the others are not lowered yet.
 
-70 classes are described: 3 from Pd's `extra` library (`bob~`, `choice` and `lrshift~`) and 67 from cyclone (11 in tier 1, 4 in the second batch, 10 in the third, 13 in the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in the eighth and 2 in the ninth). By `batch_group`, computed from each descriptor (group (a): every let a signal and no message but `dsp`; group (b): a signal inlet with control inlets, control outlets or messages; group (c): no signal let, a control class): group (a) 15, group (b) 25, group (c) 30.
+75 classes are described: 3 from Pd's `extra` library (`bob~`, `choice` and `lrshift~`) and 72 from cyclone (11 in tier 1, 4 in the second batch, 10 in the third, 13 in the fourth, 12 in the fifth, 12 in the sixth, 1 in the seventh, 2 in the eighth, 2 in the ninth and 5 in the tenth). By `batch_group`, computed from each descriptor (group (a): every let a signal and no message but `dsp`; group (b): a signal inlet with control inlets, control outlets or messages; group (c): no signal let, a control class): group (a) 15, group (b) 30, group (c) 30.
 
 ### Tier 1
 
@@ -187,7 +187,7 @@ Control classes considered for the sixth batch and left out:
 
 ### Eighth batch
 
-The control classes of the admitted source files larger than the sixth batch's were all read (`LEFT_OUT_CONTROL_EIGHTH`), so with this batch and the ninth every admitted control source file has a described class or a class in a left-out list. 2 are described: `listfunnel`, which turns a float, a symbol, a list or an `anything` message into two-atom lists `[index value]` from its one `list` outlet (`outlet_list`, `c:list2`: the index starts at the creation float's offset, `offset` sets it; a list or an `anything` message sends one list per atom, so those two methods have no bound in the `sends` line), and `midiformat`, which formats a MIDI message of two or three bytes and sends it as floats from its one outlet: a note from a list into the left inlet, polyphonic aftertouch and a controller from a list into the `lst1` and `lst2` inlets, a program change, channel pressure and a pitch bend from a float into the `ft3`, `ft4` and `ft5` inlets; its last inlet, a float, sets the channel, which a creation float also gives (with `@hires`, the resolution of the bend). A class that is not described is listed below with its measured reason: thirteen of the twenty-one stop at the generator's refusal (an include that is not vendored, a libc symbol outside the allowed set, a list outlet of a varying length or a second `pd_new`), four (`decode`, `bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and four (`spell`, `uzi`, `borax` and `past`) send `bang` or a count of messages that the descriptor's `sends` line cannot bound. None of the eighth batch is lowered yet.
+The control classes of the admitted source files larger than the sixth batch's were all read (`LEFT_OUT_CONTROL_EIGHTH`), so with this batch and the ninth every admitted control source file has a described class or a class in a left-out list. 2 are described: `listfunnel`, which turns a float, a symbol, a list or an `anything` message into two-atom lists `[index value]` from its one `list` outlet (`outlet_list`, `c:list2`: the index starts at the creation float's offset, `offset` sets it; a list or an `anything` message sends one list per atom, so those two methods have no bound in the `sends` line), and `midiformat`, which formats a MIDI message of two or three bytes and sends it as floats from its one outlet: a note from a list into the left inlet, polyphonic aftertouch and a controller from a list into the `lst1` and `lst2` inlets, a program change, channel pressure and a pitch bend from a float into the `ft3`, `ft4` and `ft5` inlets; its last inlet, a float, sets the channel, which a creation float also gives (with `@hires`, the resolution of the bend). A class that is not described is listed below with its measured reason: thirteen of the twenty-one stop at the generator's refusal (an include that is not vendored, a libc symbol outside the allowed set, a list outlet of a varying length or a second `pd_new`), four (`decode`, `bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and four (`spell`, `uzi`, `borax` and `past`) send `bang` or a count of messages that the descriptor's `sends` line cannot bound. Of the eighth batch, `listfunnel` lowers in libpd and pdlang mode, a name at any atom of a list or an `anything` message (its `symatoms` line's `list=*` and `anything=*`, format 18) sent on as a constant: pdlang builds the outlet's `list:f1+s1` shape as one arm per name the box is created with or given, and refuses a run-time name and a message into the box for which the outlet would need more than 64 arms.
 
 | Described class | Source file | Inlets | Outlets | Methods | Creation | Size rule | Group | Messages per call | Vendored as |
 |---|---|---|---|---|---|---|---|---|---|
@@ -222,12 +222,24 @@ Control classes considered for the eighth batch and left out:
 
 ### Ninth batch
 
-The two control classes whose inlets are proxy objects the instance owns (`inlet_new(.., &proxy, 0, 0)`), which the runtime forwards to the proxy class's methods (pdlang's `docs/DESIGN-externals.md` 2.2; the descriptor's `proxy_inlets` line names each proxy inlet's class and methods, and the `sends` line has an `<inlet>:<selector>` entry per proxy method). `onebang` passes one bang: a `bang`, a float, a symbol, a list or any other message into its left inlet sends a bang from the left outlet when it is open, closing it, and from the right outlet when it is closed; `bang1` opens it and `stop` closes it, and a nonzero creation float starts it open. Its right inlet is a proxy whose class has only an `anything` method, which opens it: a message into it is a call of `anything` with the message's selector, which the queue does not lower for a C external (it carries floats only), so a patch that sends into that inlet is refused at build time, naming the class. Every inlet of `pak`, the left one too, is a `pak-inlet` proxy: a float or a symbol stores into its atom and a list from its atom on, a `set` stores without sending, and every other message sends the whole list from the one outlet (`c:list2` with no creation argument, whose two atoms are then integers: a float is truncated); its constructor allocates the stored and the sent list and the proxies (`getbytes`, `heap_ctor`). `pak` makes one inlet per creation argument (two with none) and sends lists of as many atoms, so its descriptor is a `variadic table` of the probed vectors (none, `1 2` and `1 2 3`): pdlang lowers an instance whose row has the lets of its `inlets` / `outlets` lines (`[pak]`, `[pak 1 2]`) and refuses any other by name (`[pak 1 2 3]`'s three inlets, an argument count no row has). Both lower in libpd and pdlang mode (`onebang`'s right inlet refused).
+The two control classes whose inlets are proxy objects the instance owns (`inlet_new(.., &proxy, 0, 0)`), which the runtime forwards to the proxy class's methods (pdlang's `docs/DESIGN-externals.md` 2.2; the descriptor's `proxy_inlets` line names each proxy inlet's class and methods, and the `sends` line has an `<inlet>:<selector>` entry per proxy method). `onebang` passes one bang: a `bang`, a float, a symbol, a list or any other message into its left inlet sends a bang from the left outlet when it is open, closing it, and from the right outlet when it is closed; `bang1` opens it and `stop` closes it, and a nonzero creation float starts it open. Its right inlet is a proxy whose class has only an `anything` method, which opens it: a message into it is a call of `anything` with the message's selector, which the queue does not lower for a C external (it carries floats only), so a patch that sends into that inlet is refused at build time, naming the class. Every inlet of `pak`, the left one too, is a `pak-inlet` proxy: a float or a symbol stores into its atom and a list from its atom on, a `set` stores without sending, and every other message sends the whole list from the one outlet (`c:list2` with no creation argument, whose two atoms are then integers: a float is truncated); its constructor allocates the stored and the sent list and the proxies (`getbytes`, `heap_ctor`). `pak` makes one inlet per creation argument (two with none) and sends lists of as many atoms, so its descriptor is a `variadic table` of the probed vectors (none, `1 2` and `1 2 3`): pdlang lowers an instance whose row has the lets of its `inlets` / `outlets` lines (`[pak]`, `[pak 1 2]`) and refuses any other by name (`[pak 1 2 3]`'s three inlets, an argument count no row has). Both lower in libpd and pdlang mode, but for `onebang`'s right inlet. Into `onebang`'s left inlet a bang, a float, `bang1`, `stop`, a constant `symbol <name>` and a constant message of a selector it has no method for (`foo 1 2`, a bare `foo`) build: its descriptor's `symatoms symbol=0 anything=0` line (format 15, from the manifest's `symatoms onebang`) admits a name at atom 0 of the `symbol` and `anything` slots, whose probes the generator measured sending only bangs and taking no heap (rows `p384a_onebang_sym`, `p384b_onebang_any`). A symbol made at run time (a `makefilename` output through a `symbol $1` message) stays refused (`p384c_onebang_refused_runsym`), as a symbol into any other class of this library does.
 
 | Described class | Source file | Inlets | Outlets | Methods | Creation | Size rule | Group | Messages per call | Vendored as |
 |---|---|---|---|---|---|---|---|---|---|
 | `onebang` | `control/onebang.c` | `c c` | `c:bang c:bang` | `bang float symbol list anything bang1() stop()` | `A_DEFFLOAT` | size 88, heap_ctor const 0 | (c) | 1 | `src/control/onebang.c` |
 | `pak` | `control/pak.c` | `c c` | `c:list2` | `(none)` | `A_GIMME` | size 80, heap_ctor const 160 | (c) | 1 | `src/control/pak.c` |
+
+### Tenth batch
+
+The table readers: audio classes that read a Pd table their creation atoms name, admitted by the census with the table calls the runtime serves over the patch's tables (`TABLE_CALLS`: `pd_findbyclass` of `garray_class`, `garray_getfloatwords`, and `garray_usedindsp` and `garray_redraw`, which do nothing; and `cybuf_bug`'s `fprintf` to `stderr`) for a class `manifest.txt` lists under `tables`, whose descriptor has the line `tables creation`. `index~`, `lookup~`, `buffir~` and `wave~` find the table through the shared `cybuf.c` (vendored as `src/shared/signal/cybuf.c`, a `shared` source of the library), `cycle~` by its own calls. Each reads channel 1 of the table it names, `<name>` or `0-<name>` when there is none, which pdlang registers when the patch has it (an `#X array` or a `table`, its saved points), and refuses by name a name no table of the patch has, a table something writes at run time and a message that names another table (`set` into `lookup~` or `wave~`; `buffir~`'s and `cycle~`'s `set`, which take a symbol and floats, and `cycle~`'s `buffer` and `setall`, are refused as every symbol message into a C external is). `wave~`'s third float is its channel count, one signal outlet per channel: its descriptor is a `variadic table` of the probed vectors (none, `t 0`, `t 0 7` and `t 0 7 2`), and pdlang refuses an instance with more than one outlet by name, and one whose atoms no row has (`@interp` and the other attributes after the floats). `buffir~`'s offset and size inlets and `lookup~`'s and `wave~`'s start and end inlets take the constructor's values (`inlet_scalars` `ctor`); `cycle~` allocates its cosine table in the constructor (`heap_ctor`). Of the tenth batch, `index~`, `lookup~`, `buffir~`, `wave~` and `cycle~` lower in libpd and pdlang mode. In `index~`, a float into its right inlet (`ft1`) picks channel `<k>` of its table, `<k-1>-<name>`, at run time, a table the module did not register, so pdlang refuses a message into a control inlet past the first of a `tables` class; a message into its main inlet is refused too, as its float method is not lowered. Its creation float is no table channel: the constructor hands `cybuf.c` its single-channel flag, 1, where the channel was meant to go, so `index~ t 2` reads `t` (or `0-t`), as every class here does; with no name it reads no table and outputs zeros, as in Pd.
+
+| Described class | Source file | Inlets | Outlets | Size rule | Group | `pd_float` on its inlet | `inlet_scalars` | Vendored as |
+|---|---|---|---|---|---|---|---|---|
+| `index~` | `audio/index.c` | `s c:ft1` | `s` | size 80, heap_ctor const 96 | (b) | no | none | `src/index.c` |
+| `lookup~` | `audio/lookup.c` | `s s s` | `s` | size 80, heap_ctor const 96 | (b) | yes | `1=ctor 2=ctor` | `src/lookup.c` |
+| `buffir~` | `audio/buffir.c` | `s s s` | `s` | size 32872, heap_ctor const 96 | (b) | yes | `1=ctor 2=ctor` | `src/buffir.c` |
+| `wave~` | `audio/wave.c` | `s s s` | `s` | size 136, heap_ctor const 112 | (b) | yes | `1=ctor 2=ctor` | `src/wave.c` |
+| `cycle~` | `audio/cycle.c` | `s s` | `s` | size 2192, heap_ctor const 131088 | (b) | yes | `1=const:0` | `src/cycle.c` |
 
 Considered and left out of the second to fourth batches:
 
@@ -324,7 +336,7 @@ Considered and left out of the second to fourth batches:
 | `xnotein` | `control/xnotein.c` |
 | `xnoteout` | `control/xnoteout.c` |
 
-### mixed (33)
+### mixed (37)
 
 | Class | Source file |
 |---|---|
@@ -333,12 +345,15 @@ Considered and left out of the second to fourth batches:
 | `Pow~` | `audio/pow.c` |
 | `Snapshot~` | `audio/snapshot.c` |
 | `avg~` | `audio/avg.c` |
+| `buffir~` | `audio/buffir.c` |
 | `cross~` | `audio/cross.c` |
 | `curve~` | `audio/curve.c` |
+| `cycle~` | `audio/cycle.c` |
 | `degrade~` | `audio/degrade.c` |
 | `deltaclip~` | `audio/deltaclip.c` |
 | `downsamp~` | `audio/downsamp.c` |
 | `edge~` | `audio/edge.c` |
+| `lookup~` | `audio/lookup.c` |
 | `lores~` | `audio/lores.c` |
 | `maximum~` | `audio/maximum.c` |
 | `minimum~` | `audio/minimum.c` |
@@ -361,8 +376,9 @@ Considered and left out of the second to fourth batches:
 | `train~` | `audio/train.c` |
 | `trapezoid~` | `audio/trapezoid.c` |
 | `triangle~` | `audio/triangle.c` |
+| `wave~` | `audio/wave.c` |
 
-### signal (14)
+### signal (15)
 
 | Class | Source file |
 |---|---|
@@ -375,6 +391,7 @@ Considered and left out of the second to fourth batches:
 | `delta~` | `audio/delta.c` |
 | `frameaccum~` | `audio/frameaccum.c` |
 | `framedelta~` | `audio/framedelta.c` |
+| `index~` | `audio/index.c` |
 | `phasewrap~` | `audio/phasewrap.c` |
 | `rampsmooth~` | `audio/rampsmooth.c` |
 | `slide~` | `audio/slide.c` |
@@ -429,19 +446,14 @@ Each refused class has the diagnostic shown (`diagnostic()` in `census/ext_censu
 | `selector~` | `linetraverser_next` | cyclone `selector~`: not admitted (patch topology: `linetraverser_next`); see docs/EXTERNALS.md |
 | `vectral~` | `linetraverser_next` | cyclone `vectral~`: not admitted (patch topology: `linetraverser_next`); see docs/EXTERNALS.md |
 
-### named state (9)
+### named state (4)
 
 | Class | First symbol | Diagnostic |
 |---|---|---|
-| `buffir~` | `garray_class` | cyclone `buffir~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
-| `cycle~` | `garray_class` | cyclone `cycle~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
 | `forward` | `pd_typedmess` | cyclone `forward`: not admitted (named state: `pd_typedmess`); see docs/EXTERNALS.md |
-| `index~` | `garray_class` | cyclone `index~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
-| `lookup~` | `garray_class` | cyclone `lookup~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
 | `peek~` | `garray_class` | cyclone `peek~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
 | `poke~` | `garray_class` | cyclone `poke~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
 | `record~` | `garray_class` | cyclone `record~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
-| `wave~` | `garray_class` | cyclone `wave~`: not admitted (named state: `garray_class`); see docs/EXTERNALS.md |
 
 ### proxy inlets (11)
 

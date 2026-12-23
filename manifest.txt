@@ -9,6 +9,29 @@
 #   cross-cflags  C flags of the wasm32 and arm builds only: cyclone's shared.h names the byte order of a double's two
 #                 words only for Linux, the BSDs and Windows; wasm32-wasi and the bare-metal Cortex-M4 are little-endian
 #   lib           the static library `make lib` writes, lib<lib>.a
+#   shared        a source of src/shared that classes call into, built into the library beside them (repeatable):
+#                 cybuf.c, the table lookup of the table readers
+#   tables        a class that reads the Pd tables its creation atoms name through the shared cybuf.c (repeatable):
+#                 the generator lets it call the runtime's table calls (`pd_findbyclass`, `garray_getfloatwords`, ...),
+#                 which every other class that names a table stays refused for, and its descriptor has the line
+#                 `tables creation`; pdlang registers each table of the patch such a name reaches and refuses by name a
+#                 name no table has, a table written at run time, a message that renames the table and a message
+#                 into a control inlet past the first (docs/DESIGN-extrt-tables.md in pdlang). Every class here reads
+#                 channel 1 at creation (`n`, or `0-n` when there is none): `index~` hands cybuf.c its single-channel
+#                 flag, 1, where its channel argument was meant to go, so `index~ t 2` reads `t` until a float into
+#                 its right inlet, which pdlang refuses, picks `1-t`
+#   symatoms      a control class whose `symbol` and `anything` slots the generator probes with a name at atom 0
+#                 (repeatable): its descriptor's `symatoms` line (format 15) names each slot whose probes send only
+#                 the floats and bangs its `sends` line gives and take no heap, so pdlang calls it with a constant
+#                 `symbol <name>` or a message of a selector the class has no method for. An opt-in, so the other
+#                 descriptors stay as they are: `onebang`, whose `symbol` and `anything` methods both bang. A class
+#                 of an `outshapes` line too has its `list` slot and every atom probed: a slot whose names the class
+#                 sends on, as its `outshapes` line's `s` atoms, at each atom it is given them is written `<slot>=*`
+#                 (format 18): `listfunnel`, which sends each atom of a message as a list of its index and the atom
+#   outshapes     a control class whose outlet sends messages the `sends` line's floats do not describe (repeatable):
+#                 the descriptor's `outshapes` line has each outlet's messages by selector and atom types, a name the
+#                 probe gave written `s` (`listfunnel`'s `0=list:f2,list:f1+s1`); pdlang sends such a name on as a
+#                 constant, one arm per name of the box (docs/DESIGN-externals.md 2.13 in pdlang)
 #
 # A class row: the class name; its setup function; its source; the source's path upstream; its licence (the word the
 # descriptor records); the kind (`signal` a unit of pdlang's signal seam, `control` a call target of its run-time queue,
@@ -21,6 +44,15 @@ commit        9bc7fd1
 include       src/shared
 cross-cflags  -DSHARED_HIOFFSET=1 -DSHARED_LOWOFFSET=0
 lib           pdlang_cyclone
+shared        src/shared/signal/cybuf.c
+tables        index~
+tables        lookup~
+tables        buffir~
+tables        wave~
+tables        cycle~
+symatoms      onebang
+symatoms      listfunnel
+outshapes     listfunnel
 
 avg~        | avg_tilde_setup        | src/avg.c                | cyclone_objects/binaries/audio/avg.c          | BSD-3            | mixed     | 0  | -
 peakamp~    | peakamp_tilde_setup    | src/peakamp.c            | cyclone_objects/binaries/audio/peakamp.c      | BSD-3            | mixed     | 0  | 10 ; 0 ; 100
@@ -60,6 +92,11 @@ scale~      | scale_tilde_setup      | src/scale.c              | cyclone_object
 svf~        | svf_tilde_setup        | src/svf.c                | cyclone_objects/binaries/audio/svf.c          | BSD-3            | signal    | 0  | - ; 100 0.5 ; 1000
 trapezoid~  | trapezoid_tilde_setup  | src/trapezoid.c          | cyclone_objects/binaries/audio/trapezoid.c    | BSD-3            | signal    | 0  | - ; 0.2 0.8
 triangle~   | triangle_tilde_setup   | src/triangle.c           | cyclone_objects/binaries/audio/triangle.c     | BSD-3            | signal    | 0  | - ; 0.5
+index~      | index_tilde_setup      | src/index.c              | cyclone_objects/binaries/audio/index.c        | BSD-3            | signal    | 0  | -
+lookup~     | lookup_tilde_setup     | src/lookup.c             | cyclone_objects/binaries/audio/lookup.c       | BSD-3            | signal    | 0  | -
+buffir~     | buffir_tilde_setup     | src/buffir.c             | cyclone_objects/binaries/audio/buffir.c       | BSD-3            | signal    | 0  | -
+wave~       | wave_tilde_setup       | src/wave.c               | cyclone_objects/binaries/audio/wave.c         | BSD-3            | signal    | 0  | - ; t 0 ; t 0 7 ; t 0 7 2
+cycle~      | cycle_tilde_setup      | src/cycle.c              | cyclone_objects/binaries/audio/cycle.c        | BSD-3            | signal    | 0  | -
 atanh       | atanh_setup            | src/control/atanh.c      | cyclone_objects/binaries/control/atanh.c      | BSD-3            | control   | 0  | - ; 0.5
 asinh       | asinh_setup            | src/control/asinh.c      | cyclone_objects/binaries/control/asinh.c      | BSD-3            | control   | 0  | - ; 0.5
 rminus      | rminus_setup           | src/control/rminus.c     | cyclone_objects/binaries/control/rminus.c     | BSD-3            | control   | 0  | - ; 2
@@ -85,7 +122,7 @@ peak        | peak_setup             | src/control/peak.c       | cyclone_object
 trough      | trough_setup           | src/control/trough.c     | cyclone_objects/binaries/control/trough.c     | BSD-3            | control   | 0  | - ; 3 ; 3 4
 midiflush   | midiflush_setup        | src/control/midiflush.c  | cyclone_objects/binaries/control/midiflush.c  | BSD-3            | described | 0  | -
 scale       | scale_setup            | src/control/scale.c      | cyclone_objects/binaries/control/scale.c      | BSD-3            | control   | 16 | - ; 0 10 0 100 ; 0 1 0 1 2 ; 5 5 0 1 ; 0 1 1 0 0.5
-listfunnel  | listfunnel_setup       | src/control/listfunnel.c | cyclone_objects/binaries/control/listfunnel.c | GPL-2.0-or-later | described | 0  | - ; 3
+listfunnel  | listfunnel_setup       | src/control/listfunnel.c | cyclone_objects/binaries/control/listfunnel.c | GPL-2.0-or-later | control   | 0  | - ; 3
 midiformat  | midiformat_setup       | src/control/midiformat.c | cyclone_objects/binaries/control/midiformat.c | BSD-3            | described | 0  | - ; 3 ; 3 @hires 1
 onebang     | onebang_setup          | src/control/onebang.c    | cyclone_objects/binaries/control/onebang.c    | BSD-3            | control   | 0  | - ; 1
 pak         | pak_setup              | src/control/pak.c        | cyclone_objects/binaries/control/pak.c        | BSD-3            | control   | 0  | - ; 1 2 ; 1 2 3

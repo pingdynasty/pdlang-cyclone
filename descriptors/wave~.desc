@@ -1,0 +1,18 @@
+format             5
+class              wave~
+setup              wave_tilde_setup
+library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/wave.c  sha256 ce9082eb3ca36775641810cec2bf16b745fb995c907e4be546466b99fef05029  licence BSD-3
+pd                 0.56-5 f009fd8d  extrt 1
+creation           A_GIMME
+inlets             s s s
+outlets            s
+methods            float set(s) interp(f) interp_bias(f) interp_tension(f) dsp(!)
+size               136
+heap_ctor          const 112
+heap_msg           0
+clocks             0
+alloc_in_perform   no
+emits_from_perform no
+variadic           table [-] in s s s out s ; [t 0] in s s s out s ; [t 0 7] in s s s out s ; [t 0 7 2] in s s s out s s ; [pdlang-probe] in s s s out s
+inlet_scalars      1=ctor 2=ctor
+tables             creation

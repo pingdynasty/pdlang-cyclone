@@ -1,0 +1,18 @@
+format             5
+class              cycle~
+setup              cycle_tilde_setup
+library            cyclone 9bc7fd1  cyclone_objects/binaries/audio/cycle.c  sha256 9500fa1b05408f57f526d2ba34705fa7d0f061a34f2ac08d6780106027ca3097  licence BSD-3
+pd                 0.56-5 f009fd8d  extrt 1
+creation           A_GIMME
+inlets             s s
+outlets            s
+methods            dsp(!) set(SF) buffer(S) buffer_offset(F) buffer_sizeinsamps(F) setall(S) frequency(F) phase(F)
+size               2192
+heap_ctor          const 131088
+heap_msg           0
+clocks             0
+alloc_in_perform   no
+emits_from_perform no
+variadic           none
+inlet_scalars      1=const:0
+tables             creation
