@@ -4569,6 +4569,45 @@ EXT_PATH.p384c_onebang_refused_runsym := descriptors
 p384c_onebang_refused_runsym-libpd p384c_onebang_refused_runsym-pdlang:
 	refused $@ $^ "into this object is not lowered by the run-time queue"
 
+EXT_PATH.p386a_listfunnel_mix := descriptors
+ORACLE_C.p386a_listfunnel_mix := listfunnel_setup=src/control/listfunnel.c
+EXT_LIB.p386a_listfunnel_mix := 1
+p386a_listfunnel_mix-libpd p386a_listfunnel_mix-pdlang: golden/libpd-c/p386a_listfunnel_mix.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p386b_listfunnel_any := descriptors
+ORACLE_C.p386b_listfunnel_any := listfunnel_setup=src/control/listfunnel.c
+p386b_listfunnel_any-libpd p386b_listfunnel_any-pdlang: golden/libpd-c/p386b_listfunnel_any.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p386c_listfunnel_off := descriptors
+ORACLE_C.p386c_listfunnel_off := listfunnel_setup=src/control/listfunnel.c
+p386c_listfunnel_off-libpd p386c_listfunnel_off-pdlang: golden/libpd-c/p386c_listfunnel_off.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p386d_listfunnel_route := descriptors
+ORACLE_C.p386d_listfunnel_route := listfunnel_setup=src/control/listfunnel.c
+p386d_listfunnel_route-libpd p386d_listfunnel_route-pdlang: golden/libpd-c/p386d_listfunnel_route.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p386e_listfunnel_float := descriptors
+ORACLE_C.p386e_listfunnel_float := listfunnel_setup=src/control/listfunnel.c
+p386e_listfunnel_float-libpd p386e_listfunnel_float-pdlang: golden/libpd-c/p386e_listfunnel_float.out
+	exact $@ $^
+	trace $@ $^
+
+EXT_PATH.p386f_listfunnel_refused_runsym := descriptors
+p386f_listfunnel_refused_runsym-libpd p386f_listfunnel_refused_runsym-pdlang:
+	refused $@ $^ "into this object is not lowered by the run-time queue"
+
+EXT_PATH.p386g_listfunnel_refused_names := descriptors
+p386g_listfunnel_refused_names-libpd p386g_listfunnel_refused_names-pdlang:
+	refused $@ $^ "for which an outlet would need more than 64 arms, is not lowered in libpd / pdlang mode"
+
 EXT_PATH.pextlib_a_avg_phasor := descriptors
 ORACLE_C.pextlib_a_avg_phasor := avg_tilde_setup=src/avg.c
 EXT_LIB.pextlib_a_avg_phasor := 1

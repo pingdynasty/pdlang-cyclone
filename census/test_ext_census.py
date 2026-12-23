@@ -493,8 +493,14 @@ def doc_part(tmp):
     check("doc: the sentence of lowered classes names every class of PD_LOWERED_CONTROL_EXTERNALS, in its order, and no other",
           "and " + ec.name_list(controls) + " lower as control classes the run-time queue calls" in described
           and len(controls) == len(set(controls)), controls)
-    check("lowered: the lowered classes are the units then the control ones, each once, 38 + 22",
-          lowered == units + controls and len(lowered) == len(set(lowered)) == 60 and len(controls) == 22, lowered)
+    check("lowered: the lowered classes are the units then the control ones, each once, 38 + 23",
+          lowered == units + controls and len(lowered) == len(set(lowered)) == 61 and len(controls) == 23, lowered)
+    check("eighth batch: `listfunnel` lowers, its names sent on as constants, and the doc says how; `midiformat` does not",
+          [c for c in lowered if c in ec.EIGHTH_BATCH] == ["listfunnel"]
+          and ec.read_desc("listfunnel")["symatoms"] == "symbol=0 list=* anything=*"
+          and ec.read_desc("listfunnel")["outshapes"] == "0=list:f2,list:f1+s1"
+          and "Of the eighth batch, `listfunnel` lowers in libpd and pdlang mode" + ec.LISTFUNNEL_LOWERED + "." in described,
+          [c for c in lowered if c in ec.EIGHTH_BATCH])
     tenth = ec.TENTH_BATCH
     check("tenth batch: the table readers, each with its `tables creation` line, all lowered, `index~`'s refused inlets "
           "and their reason in the doc",

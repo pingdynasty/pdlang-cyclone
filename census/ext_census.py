@@ -114,6 +114,12 @@ SEVENTH_BATCH = ["scale"]
 # outlet, and an `offset` message; `midiformat` has a `list` method and five inlets of its own (`lst1`, `lst2`, `ft3`, `ft4`,
 # `ft5`) that send a MIDI message of two or three bytes as floats from its one outlet, and a float inlet for the channel.
 EIGHTH_BATCH = ["listfunnel", "midiformat"]
+# How `listfunnel` lowers: the name atoms its descriptor admits (`symatoms symbol=0 list=* anything=*`) and the lists that send
+# them on (`outshapes 0=list:f2,list:f1+s1`), which pdlang builds as one arm of the outlet per name of the box.
+LISTFUNNEL_LOWERED = (
+    ", a name at any atom of a list or an `anything` message (its `symatoms` line's `list=*` and `anything=*`, format 18) "
+    "sent on as a constant: pdlang builds the outlet's `list:f1+s1` shape as one arm per name the box is created with or "
+    "given, and refuses a run-time name and a message into the box for which the outlet would need more than 64 arms")
 # The ninth batch: the two control classes the eighth left out for their proxy inlets, described once the runtime forwards an
 # `inlet_new` to an object the instance owns (pdlang's docs/DESIGN-externals.md 2.2, the descriptor's `proxy_inlets`). `onebang`
 # has a `bang` and `float`, `symbol`, `list` and `anything` methods that pass one bang when it is open (from the left outlet,
@@ -1012,7 +1018,9 @@ def render_doc(rows, commit, inventory):
       "`bucket`, `cycle` and `unjoin`) have a number of outlets set by a creation float, and "
       "four (`spell`, `uzi`, `borax` and `past`) send `bang` or a count of messages that the descriptor's `sends` line cannot "
       "bound. %s" % (
-          len(EIGHTH_BATCH), "Of the eighth batch, %s lower in libpd and pdlang mode." % name_list(low) if low
+          len(EIGHTH_BATCH), "Of the eighth batch, %s %s in libpd and pdlang mode%s." % (
+              name_list(low), "lowers" if len(low) == 1 else "lower",
+              LISTFUNNEL_LOWERED if "listfunnel" in low else "") if low
           else "None of the eighth batch is lowered yet."))
     a("")
     control_table(a, EIGHTH_BATCH, descs, by_class)
