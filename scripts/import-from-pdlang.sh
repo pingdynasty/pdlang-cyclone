@@ -60,7 +60,7 @@ for mode in libpd pdlang; do
   out="$C/tests/baselines/ext-pd-$mode.txt"
   {
     echo "# The held dB of each row of tests/pd in $mode mode: \`<row> inf|<dB>\`, its audio vs vanilla Pd (libpd 0.56-5) running"
-    echo "# the real external, as pdlang's harness/plibpd.py measures it (the worst channel's dB). pdlang's \`cyclone-ext\` leg"
+    echo "# the real external, as pdlang's tests/tools/plibpd.py measures it (the worst channel's dB). pdlang's \`cyclone-ext\` leg"
     echo "# fails when a row is below 90 dB, has no line-exact print trace, or is below the dB held here (\`inf\`: not inf)."
     for row in "$C"/tests/pd/*/; do
       awk -v r="$(basename "$row")" '$1 == r' "$P/harness/baselines/externals-pd-$mode.txt"

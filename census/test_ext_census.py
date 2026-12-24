@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Self-test of harness/ext_census.py, the externals census. Run inside the CI image:
+"""Self-test of census/ext_census.py, the externals census. Run inside the CI image:
 
-    ci/container.sh run python3 harness/test_ext_census.py
+    ci/container.sh run python3 census/test_ext_census.py
 
 Two parts, neither needing Pd's source or the cyclone checkout (the image mounts neither):
 - the fixture under census/testdata/fixture/ (a stand-in m_pd.h, one small C file per outcome, a shared C
@@ -575,7 +575,7 @@ def doc_part(tmp):
           all("| `%s` |" % c in described and why.replace("|", "\\|") in described for c, why in ec.NOT_DESCRIBED))
     r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "ext_census.py"), "doc", "--check"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
-    check("cli: `python3 -I harness/ext_census.py doc --check` exits 0", r.returncode == 0, r.stdout)
+    check("cli: `python3 -I census/ext_census.py doc --check` exits 0", r.returncode == 0, r.stdout)
     r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "ext_census.py"), "doc", "--check", "-o", stale],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
     check("cli: a stale document exits 1", r.returncode == 1, r.returncode)

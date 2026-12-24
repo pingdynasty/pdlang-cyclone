@@ -54,7 +54,7 @@ unknown class.
 
 Run them inside pdlang's CI image (`ci/container.sh run ...` from a pdlang checkout, which mounts that
 checkout and its scratch), with `PDLANG` the pdlang checkout whose tools they use (the descriptor
-generator `harness/ext_descgen.py`, the externals runtime and `m_pd.h`, `externals/build.sh`) and `O` a directory
+generator `tests/tools/ext_descgen.py`, the externals runtime and `m_pd.h`, `externals/build.sh`) and `O` a directory
 they may write. They write nothing else, so this repository may be mounted read-only:
 
 | Target | What it does |

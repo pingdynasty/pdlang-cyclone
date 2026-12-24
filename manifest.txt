@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The library manifest: everything about this library that the Makefile and pdlang's tools read (pdlang's
-# harness/ext_descgen.py `read_manifest` defines the format). Header lines are `<key> <value>`; a class row has eight
+# tests/tools/ext_descgen.py `read_manifest` defines the format). Header lines are `<key> <value>`; a class row has eight
 # `|`-separated columns. Paths are relative to this file's directory.
 #
 #   library       the library word of each descriptor's `library` line
