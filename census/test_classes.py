@@ -4,9 +4,9 @@ pdlang checkout whose runtime, driver and generator it uses (`make check` runs i
 
     PDLANG=<pdlang> SCRATCH_DIR=<dir> python3 census/test_classes.py
 
-Each described class of src/ runs through pdlang's externals/extrt/extrt.c under its harness/ext_descgen_driver.c on an
+Each described class of src/ runs through pdlang's externals/extrt/extrt.c under its tests/tools/ext_descgen_driver.c on an
 input, and its output is compared with a value the class's own source defines; the `sends` the generator measures for a
-control class are the ones its source makes. pdlang's own harness/test_ext_descgen.py tests the runtime and the generator on
+control class are the ones its source makes. pdlang's own tests/tools/test_ext_descgen.py tests the runtime and the generator on
 Pd's extra/ classes and synthetic ones. One PASS / FAIL line per case; exit 1 when any case fails."""
 import math
 import os
@@ -19,7 +19,7 @@ SHARED = os.path.join(ROOT, "src", "shared")
 if not os.environ.get("PDLANG"):
     sys.exit("test_classes: set PDLANG to a pdlang checkout")
 sys.path.insert(0, HERE)
-sys.path.insert(1, os.path.join(os.environ["PDLANG"], "harness"))
+sys.path.insert(1, os.path.join(os.environ["PDLANG"], "tests", "tools"))
 import ext_census  # noqa: E402
 import ext_descgen as g  # noqa: E402
 
@@ -887,11 +887,11 @@ def test_control_eighth():
 
 
 def gen_text(name, rows_args):
-    return g.sh([sys.executable, "-I", os.path.join(os.environ["PDLANG"], "harness", "ext_descgen.py")] + rows_args)
+    return g.sh([sys.executable, "-I", os.path.join(os.environ["PDLANG"], "tests", "tools", "ext_descgen.py")] + rows_args)
 
 
 def main():
-    # pdlang's harness/test_ext_descgen.py runs the runtime's and the generator's own cases (the extra/ classes, the synthetic
+    # pdlang's tests/tools/test_ext_descgen.py runs the runtime's and the generator's own cases (the extra/ classes, the synthetic
     # inlet and scalar classes, provenance, regeneration, refusals, the manifest path); this file runs this library's classes
     for t in (test_avg, test_peakamp, test_atodb, test_dbtoa, test_delta, test_phasewrap,
               test_trunc, test_click, test_zerox, test_slide, test_rampsmooth, test_change, test_mstosamps, test_sampstoms,

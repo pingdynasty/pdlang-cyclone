@@ -3,7 +3,7 @@
 # pdlang's own tools, so it is copied unchanged into another library's repository.
 #
 # Run it inside pdlang's CI image (ci/container.sh), with PDLANG the pdlang checkout whose tools it uses (the descriptor
-# generator harness/ext_descgen.py, the externals runtime and the library build externals/build.sh) and O a directory it may write;
+# generator tests/tools/ext_descgen.py, the externals runtime and the library build externals/build.sh) and O a directory it may write;
 # it writes nothing else (the repository may be mounted read-only):
 #
 #   make descriptors PDLANG=<pdlang> O=<dir>              the descriptors of manifest.txt's classes into $(O)/descriptors
@@ -44,8 +44,8 @@ CROSS_CFLAGS := $(call manifest_key,cross-cflags)
 .PHONY: descriptors check-descriptors check-lets check-census check-inventory check-classes check-parse lib lib-all check-provenance check-suite suite check need-pdlang need-o need-bin
 
 need-pdlang:
-	@test -n "$(PDLANG)" && test -f "$(PDLANG)/harness/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
-	  || { echo "make: set PDLANG to a pdlang checkout (harness/ext_descgen.py, externals/build.sh), not '$(PDLANG)'" >&2; exit 2; }
+	@test -n "$(PDLANG)" && test -f "$(PDLANG)/tests/tools/ext_descgen.py" && test -f "$(PDLANG)/externals/build.sh" \
+	  || { echo "make: set PDLANG to a pdlang checkout (tests/tools/ext_descgen.py, externals/build.sh), not '$(PDLANG)'" >&2; exit 2; }
 
 need-o:
 	@test -n "$(O)" || { echo "make: set O to the directory the targets write (the repository is read-only)" >&2; exit 2; }
@@ -57,7 +57,7 @@ need-bin:
 descriptors: need-pdlang need-o
 	rm -rf "$(O)/descriptors"
 	mkdir -p "$(O)/descriptors"
-	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/harness/ext_descgen.py" --manifest "$(CURDIR)/$(MANIFEST)" \
+	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/tests/tools/ext_descgen.py" --manifest "$(CURDIR)/$(MANIFEST)" \
 	  --out "$(O)/descriptors" > "$(O)/descriptors.log" 2>&1 || { cat "$(O)/descriptors.log"; exit 1; }
 	@echo "descriptors: $$(ls "$(O)/descriptors" | wc -l) written into $(O)/descriptors"
 
@@ -67,7 +67,7 @@ check-descriptors: descriptors
 	@echo "check-descriptors: PASS ($$(ls descriptors | wc -l) descriptors byte for byte as the generator writes them)"
 
 check-lets: need-pdlang need-o
-	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/harness/ext_descgen.py" --check --manifest "$(CURDIR)/$(MANIFEST)" \
+	SCRATCH_DIR="$(O)/scratch" $(PYTHON) "$(PDLANG)/tests/tools/ext_descgen.py" --check --manifest "$(CURDIR)/$(MANIFEST)" \
 	  --desc-dir "$(CURDIR)/descriptors" > "$(O)/check-lets.log" 2>&1 || { cat "$(O)/check-lets.log"; exit 1; }
 	@echo "check-lets: PASS ($$(grep -c ' ok$$' "$(O)/check-lets.log") classes created in libpd with their descriptors' lets)"
 
