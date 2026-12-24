@@ -64,7 +64,7 @@ atom_getsymbolarg atom_getint atom_getintarg pd_error bug s_ s_list s_bang s_any
 
 # The tier-1 classes that have a descriptor and a vendored source (externals/descriptors, externals/src/cyclone), and the ones
 # that have none with the reason. Together they are the tier's whole class list; census/test_ext_census.py checks that, and
-# harness/test_ext_descgen.py that the descriptors exist.
+# tests/tools/test_ext_descgen.py that the descriptors exist.
 TIER1_DESCRIBED = ["atodb~", "avg~", "click~", "dbtoa~", "delta~", "peakamp~", "phasewrap~", "rampsmooth~", "slide~", "trunc~",
                    "zerox~"]
 NOT_DESCRIBED = [
@@ -775,7 +775,7 @@ def render_doc(rows, commit, inventory):
     a("")
     a("## Source and licence")
     a("")
-    a("- Library: cyclone, `pd-cyclone` at commit `%s`; Pd 0.56-5's `m_pd.h` (`sh harness/pd_src.sh` prints its source path)." % commit)
+    a("- Library: cyclone, `pd-cyclone` at commit `%s`; Pd 0.56-5's `m_pd.h` (`sh tests/tools/pd_src.sh` prints its source path)." % commit)
     a("- Licence: the library's `pd-cyclone/LICENSE.txt` (standard improved BSD; each file keeps its copyright notice), except for a "
       "file whose header names another: `control/listfunnel.c`, from maxlib, is GPL-2.0-or-later (each file's licence is its "
       "`PROVENANCE` line).")
@@ -822,7 +822,7 @@ def render_doc(rows, commit, inventory):
     a("## Described classes")
     a("")
     a("Tier 1 is the admitted classes whose Pd API calls are all among the %d names the first five classes need "
-      "(`ext_census.py tiers --list`, which prints it as tier 1): %d classes. A class is **described** when `harness/ext_descgen.py` "
+      "(`ext_census.py tiers --list`, which prints it as tier 1): %d classes. A class is **described** when `tests/tools/ext_descgen.py` "
       "runs its vendored C through the runtime and writes `descriptors/<class>.desc`, and its inlet and outlet kinds equal "
       "those of the class created in the image's libpd (`ext_descgen.py --check`). Of the described classes, %s "
       "lower in libpd and pdlang mode as signal units run by the runtime "
@@ -879,7 +879,7 @@ def render_doc(rows, commit, inventory):
     a("The same order over the admitted audio classes the second batch left out, up to ten: %d are described, all group (a). Each "
       "builds a second signal-or-float inlet with `inlet_new` and calls `pd_float` on it for the inlet's first scalar value "
       "(`[maximum~ 5]` compares with 5): the \"`pd_float` on its inlet\" column says so, computed from the vendored source "
-      "(`inlet_pd_float`). The descriptor records that value in its `inlet_scalars` line, which `harness/ext_descgen.py` derives "
+      "(`inlet_pd_float`). The descriptor records that value in its `inlet_scalars` line, which `tests/tools/ext_descgen.py` derives "
       "by running the constructor under the runtime with different creation arguments: `<inlet>=arg<i>:<default>` is the inlet "
       "whose scalar is creation argument `i` (`default` when it is absent), `:min<m>` a lower bound the constructor applies. "
       "The column \"`inlet_scalars`\" shows it; the compiler reads it to give an unconnected inlet that constant signal "
@@ -1131,7 +1131,7 @@ def render_doc(rows, commit, inventory):
     a("## Regenerating")
     a("")
     a("The census needs Pd's source and the cyclone checkout, which the CI image does not mount, so it runs on the host "
-      "(`python3 -I`, host `cc`), outside the gates. `$PD` is the path `sh harness/pd_src.sh` prints, `$CYCLONE` the "
+      "(`python3 -I`, host `cc`), outside the gates. `$PD` is the path `sh tests/tools/pd_src.sh` prints, `$CYCLONE` the "
       "`pd-cyclone` checkout at commit `%s`, `$OUT` a scratch directory." % commit)
     a("")
     a("```sh")
